@@ -30,6 +30,7 @@ import {
   semanticGroups,
   shadowScale,
   spacingScale,
+  socialRamps,
   statusRamps,
   statusTokens,
   typeScale,
@@ -343,6 +344,14 @@ export function BrandPage() {
             <SubSection title="Status ramps">
               <div className="space-y-6">
                 {statusRamps.map((ramp) => (
+                  <RampRow key={ramp.id} ramp={ramp} />
+                ))}
+              </div>
+            </SubSection>
+
+            <SubSection title="Social palette" hint="Instagram and social posts only — never in the product">
+              <div className="space-y-6">
+                {socialRamps.map((ramp) => (
                   <RampRow key={ramp.id} ramp={ramp} />
                 ))}
               </div>
@@ -983,7 +992,7 @@ function RampRow({ ramp }: { ramp: Ramp }) {
       </div>
       <div className="flex gap-1 overflow-hidden rounded-lg">
         {ramp.scale.map((s) => {
-          const isDarkStep = Number(s.step) >= 500
+          const isDarkStep = Number(s.step) >= 500 || ramp.id === 'social-night'
           return (
             <button
               key={s.step}

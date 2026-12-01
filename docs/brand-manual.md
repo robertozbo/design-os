@@ -171,8 +171,23 @@ Reserved for the clinical reading of a metric. Never reused for UI state.
 
 **Don't**
 - Never use brand emerald to mean "healthy" — that is `semanticNormal`.
-- Never introduce a colour outside these ramps, not even for one chart.
+- Never introduce a colour outside these ramps, not even for one chart. The only exception is the
+  social palette in 4.5, and it never enters the product.
 - Never set brand emerald text on white below 16px — it fails AA at small sizes.
+
+### 4.5 Social palette — night
+
+Two extra greens for Instagram and other social posts, so a dark post reads deep and calm instead of
+slate-blue. **Social only:** never in the app, the site UI or a token file.
+
+| Name | Hex | Use |
+|---|---|---|
+| Night | `#071d16` | Post background (L 7%) |
+| Night card | `#0e3b2e` | Cards and panels on top of Night |
+
+Everything else on the post stays in the brand ramps: highlight and CTA `primary-400 #34d399`, text
+`primary-100 #d1fae5`, secondary text `primary-300 #6ee7b7`, logo `#10b981`. Solid fills only — the
+no-gradient-behind-text rule still applies.
 
 ---
 

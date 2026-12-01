@@ -104,6 +104,20 @@ export const brandRamps: Ramp[] = [
   },
 ]
 
+/** Social posts only (manual 4.5) — never used in the product UI. */
+export const socialRamps: Ramp[] = [
+  {
+    id: 'social-night',
+    name: 'Social — Night',
+    role: 'Dark backgrounds for Instagram and social posts. Never in the product.',
+    base: 'night',
+    scale: [
+      { step: 'night', hex: '#071d16', note: 'Post background' },
+      { step: 'card', hex: '#0e3b2e', note: 'Cards on Night' },
+    ],
+  },
+]
+
 export const statusRamps: Ramp[] = [
   {
     id: 'success',
