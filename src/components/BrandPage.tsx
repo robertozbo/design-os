@@ -349,7 +349,7 @@ export function BrandPage() {
               </div>
             </SubSection>
 
-            <SubSection title="Social palette" hint="Instagram and social posts only — never in the product">
+            <SubSection title="Noite" hint="Dark brand ground from the approved manual">
               <div className="space-y-6">
                 {socialRamps.map((ramp) => (
                   <RampRow key={ramp.id} ramp={ramp} />
@@ -992,7 +992,7 @@ function RampRow({ ramp }: { ramp: Ramp }) {
       </div>
       <div className="flex gap-1 overflow-hidden rounded-lg">
         {ramp.scale.map((s) => {
-          const isDarkStep = Number(s.step) >= 500 || ramp.id === 'social-night'
+          const isDarkStep = Number(s.step) >= 500 || ramp.id === 'noite'
           return (
             <button
               key={s.step}

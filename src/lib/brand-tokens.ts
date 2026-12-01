@@ -104,17 +104,14 @@ export const brandRamps: Ramp[] = [
   },
 ]
 
-/** Social posts only (manual 4.5) — never used in the product UI. */
+/** Noite — dark brand ground from the approved manual (4.5). Not yet in the product tokens. */
 export const socialRamps: Ramp[] = [
   {
-    id: 'social-night',
-    name: 'Social — Night',
-    role: 'Dark backgrounds for Instagram and social posts. Never in the product.',
-    base: 'night',
-    scale: [
-      { step: 'night', hex: '#071d16', note: 'Post background' },
-      { step: 'card', hex: '#0e3b2e', note: 'Cards on Night' },
-    ],
+    id: 'noite',
+    name: 'Noite',
+    role: 'Dark brand ground: social posts, site, share image, app menu.',
+    base: 'noite',
+    scale: [{ step: 'noite', hex: '#0e1a17', note: 'Emerald on it reads 7.0:1' }],
   },
 ]
 
