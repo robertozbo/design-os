@@ -18,6 +18,7 @@ import {
   User,
 } from 'lucide-react'
 import {
+  approvedColours,
   brandRamps,
   chartPalette,
   darkVars,
@@ -30,7 +31,6 @@ import {
   semanticGroups,
   shadowScale,
   spacingScale,
-  socialRamps,
   statusRamps,
   statusTokens,
   typeScale,
@@ -331,9 +331,17 @@ export function BrandPage() {
             id="color"
             number="04"
             title="Colour"
-            intro="Emerald is the brand. Slate carries the interface. Everything else is either a status or a clinical reading — colour is never decorative."
+            intro="One main colour. Green is people: brand and action. Pulso is data: lines only, never text or a button. Everything else is a status or a clinical reading."
           >
-            <SubSection title="Brand ramps" hint="Click any swatch to copy the hex">
+            <SubSection title="Brand colours" hint="The approved manual, 2026-11-01">
+              <div className="space-y-6">
+                {approvedColours.map((ramp) => (
+                  <RampRow key={ramp.id} ramp={ramp} />
+                ))}
+              </div>
+            </SubSection>
+
+            <SubSection title="Emerald and support ramps" hint="Tints only — click any swatch to copy the hex">
               <div className="space-y-6">
                 {brandRamps.map((ramp) => (
                   <RampRow key={ramp.id} ramp={ramp} />
@@ -349,15 +357,7 @@ export function BrandPage() {
               </div>
             </SubSection>
 
-            <SubSection title="Noite" hint="Dark brand ground from the approved manual">
-              <div className="space-y-6">
-                {socialRamps.map((ramp) => (
-                  <RampRow key={ramp.id} ramp={ramp} />
-                ))}
-              </div>
-            </SubSection>
-
-            <SubSection title="Semantic tokens" hint="Components consume these, never the ramps directly">
+            <SubSection title="What the app ships" hint="theme-palette.css — components read these, never a hex">
               <div className="space-y-6">
                 {semanticGroups.map((group) => (
                   <div key={group.id} className="overflow-hidden rounded-xl border border-[var(--nymos-border)]">
@@ -378,7 +378,7 @@ export function BrandPage() {
                         {group.tokens.map((t) => (
                           <tr key={t.token} className="border-t border-[var(--nymos-border-subtle)]">
                             <td className="px-4 py-2">
-                              <CodeChip value={`--nymos${t.token[0].toUpperCase()}${t.token.slice(1)}`} />
+                              <CodeChip value={`--${t.token}`} />
                             </td>
                             <td className="px-4 py-2">
                               <TokenValue hex={t.light} />
@@ -418,14 +418,14 @@ export function BrandPage() {
 
             <DoDont
               dos={[
-                'Fill exactly one primary action per screen with brand emerald.',
+                'Fill exactly one primary action per screen with green.',
                 'Pair every status colour with an icon and a label — colour alone fails colour-blind users.',
-                'Use the subtle tints (50/100) for backgrounds, the 600/700 steps for text on them.',
+                'Social posts: Noite or Névoa ground, Verde highlight, solid fills only.',
               ]}
               donts={[
-                'Never use emerald to mean "healthy" — that is success/semanticNormal.',
-                'Never introduce a colour outside these ramps, including "just this once" for a chart.',
-                'Never put brand emerald text on white below 16px — it fails AA at small sizes.',
+                'Never use green to mean "healthy" — that is success/semanticNormal.',
+                'Never introduce a colour outside this section, including "just this once" for a chart.',
+                'Never white text on Verde, or Verde text on white (2.5:1). Never text in Pulso.',
               ]}
             />
           </Section>
@@ -434,10 +434,10 @@ export function BrandPage() {
             id="typography"
             number="05"
             title="Typography"
-            intro="Plus Jakarta Sans for everything a person reads. JetBrains Mono for values a machine produced — IDs, codes, raw measurements."
+            intro="Geist to read, Geist Mono to measure. Every health number carries its unit, in mono, in Brazilian format (72,4 kg · 8.432 passos)."
           >
             <div className="grid gap-4 md:grid-cols-2">
-              <Specimen label="Plus Jakarta Sans" spec="--nymosFontFamilySans">
+              <Specimen label="Geist" spec="titles and text">
                 <p className="text-5xl font-bold tracking-tight">Aa</p>
                 <p className="mt-3 text-sm text-[var(--nymos-text-2)]">
                   ABCDEFGHIJKLMNOPQRSTUVWXYZ
@@ -447,7 +447,7 @@ export function BrandPage() {
                   0123456789 · mg/dL bpm mmHg
                 </p>
               </Specimen>
-              <Specimen label="JetBrains Mono" spec="--nymosFontFamilyMono">
+              <Specimen label="Geist Mono" spec="health numbers and units">
                 <p className="font-mono text-5xl font-bold" style={{ fontFamily: fontFamilies.mono }}>
                   Aa
                 </p>
@@ -456,12 +456,12 @@ export function BrandPage() {
                   <br />
                   abcdefghijklmnopqrstuvwxyz
                   <br />
-                  0123456789 · #A17-2291-B
+                  72,4 kg · 118 mg/dL · 8.432 passos
                 </p>
               </Specimen>
             </div>
 
-            <SubSection title="Type scale" hint="9 steps — nothing between them">
+            <SubSection title="Type scale" hint="5 styles — nothing between them">
               <div className="divide-y divide-[var(--nymos-border-subtle)] overflow-hidden rounded-xl border border-[var(--nymos-border)] bg-[var(--nymos-surface)]">
                 {typeScale.map((t) => (
                   <div key={t.token} className="flex items-baseline gap-4 px-5 py-4">
@@ -506,14 +506,14 @@ export function BrandPage() {
 
             <DoDont
               dos={[
-                'Body copy is 16px. Anything smaller is a label, not prose.',
-                'Tighten tracking (-0.025em) on 24px and above; leave it alone below.',
-                'Set clinical values in mono when they are compared column to column.',
+                'Body copy is 16px. Anything smaller is a caption, not prose.',
+                'Every health number carries its unit, in Geist Mono.',
+                'The logo name is Geist Bold in curves: use the logo file, never type it.',
               ]}
               donts={[
                 'No third typeface, ever — not for marketing, not for a report cover.',
                 'No 300 weight: it disappears against light surfaces.',
-                'No all-caps beyond 12px labels.',
+                'No all-caps beyond 12px captions.',
               ]}
             />
           </Section>
@@ -992,7 +992,7 @@ function RampRow({ ramp }: { ramp: Ramp }) {
       </div>
       <div className="flex gap-1 overflow-hidden rounded-lg">
         {ramp.scale.map((s) => {
-          const isDarkStep = Number(s.step) >= 500 || ramp.id === 'noite'
+          const isDarkStep = Number(s.step) >= 500 || ['#10b981', '#047857', '#0e1a17', '#0a0e0d', '#14b8a6', '#1e293b', '#64748b'].includes(s.hex)
           return (
             <button
               key={s.step}

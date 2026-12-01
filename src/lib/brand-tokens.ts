@@ -40,10 +40,10 @@ export const brandRamps: Ramp[] = [
       { step: '100', hex: '#d1fae5' },
       { step: '200', hex: '#a7f3d0' },
       { step: '300', hex: '#6ee7b7' },
-      { step: '400', hex: '#34d399', note: 'Brand primary in dark mode' },
-      { step: '500', hex: '#10b981', note: 'Brand primary in light mode' },
+      { step: '400', hex: '#34d399', note: 'Hover in dark mode' },
+      { step: '500', hex: '#10b981', note: 'Verde Nymos — primary in dark mode' },
       { step: '600', hex: '#059669', note: 'Hover' },
-      { step: '700', hex: '#047857' },
+      { step: '700', hex: '#047857', note: 'Verde 700 — primary in light mode' },
       { step: '800', hex: '#065f46' },
       { step: '900', hex: '#064e3b' },
     ],
@@ -104,14 +104,23 @@ export const brandRamps: Ramp[] = [
   },
 ]
 
-/** Noite — dark brand ground from the approved manual (4.5). Not yet in the product tokens. */
-export const socialRamps: Ramp[] = [
+/** Approved brand colours (manual 4.1, canvas of 2026-11-01). Swatches are named, not stepped. */
+export const approvedColours: Ramp[] = [
   {
-    id: 'noite',
-    name: 'Noite',
-    role: 'Dark brand ground: social posts, site, share image, app menu.',
-    base: 'noite',
-    scale: [{ step: 'noite', hex: '#0e1a17', note: 'Emerald on it reads 7.0:1' }],
+    id: 'approved',
+    name: 'Approved palette',
+    role: 'Green is people, Pulso is data. Source: the approved brand manual (2026-11-01).',
+    base: 'Verde',
+    scale: [
+      { step: 'Verde', hex: '#10b981', note: 'Symbol, highlight, button on dark with Noite text' },
+      { step: 'Verde 700', hex: '#047857', note: 'Button and link on light, white text' },
+      { step: 'Noite', hex: '#0e1a17', note: 'Dark brand ground: site, menu, social' },
+      { step: 'Quase preto', hex: '#0a0e0d', note: 'Dark-theme workspace' },
+      { step: 'Névoa', hex: '#f9fafc', note: 'Light ground' },
+      { step: 'Pulso', hex: '#14b8a6', note: 'Lines only; #0d9488 as a line on light' },
+      { step: 'Tinta', hex: '#1e293b', note: 'Text on light' },
+      { step: 'Cinza', hex: '#64748b', note: 'Supporting text' },
+    ],
   },
 ]
 
@@ -208,29 +217,27 @@ export interface SemanticGroup {
   tokens: SemanticToken[]
 }
 
+/** What the app ships: `frontend/src/styles/theme-palette.css` (`--palette-{light,dark}-*`). */
 export const semanticGroups: SemanticGroup[] = [
   {
     id: 'surface',
     title: 'Surfaces',
-    description: 'Every background in the product comes from one of these five.',
+    description: 'Every background in the app comes from one of these.',
     tokens: [
-      { token: 'surfaceBackground', light: '#ffffff', dark: '#0f172a', use: 'Page background' },
-      { token: 'surfacePrimary', light: '#ffffff', dark: '#1e293b', use: 'Cards, modals' },
-      { token: 'surfaceSecondary', light: '#f8fafc', dark: '#1e293b', use: 'Alternating sections' },
-      { token: 'surfaceTertiary', light: '#f1f5f9', dark: '#334155', use: 'Highlighted rows, chips' },
-      { token: 'surfaceElevated', light: '#ffffff', dark: '#1e293b', use: 'Dropdowns, popovers' },
+      { token: 'palette-*-bg', light: '#f9fafc', dark: '#0a0e0d', use: 'Page background (Névoa / Quase preto)' },
+      { token: 'palette-*-surface', light: '#ffffff', dark: '#111615', use: 'Cards, modals' },
+      { token: 'palette-*-elevated', light: '#ffffff', dark: '#1b2120', use: 'Popovers, dropdowns' },
+      { token: 'palette-*-shell-nav', light: '#0e1a17', dark: '#0e1a17', use: 'App menu — Noite in both themes' },
     ],
   },
   {
     id: 'text',
     title: 'Text',
-    description: 'Four levels of hierarchy. Anything below tertiary is not legible.',
+    description: 'Tinta on light, near-white on dark.',
     tokens: [
-      { token: 'textPrimary', light: '#0f172a', dark: '#f8fafc', use: 'Headings, body' },
-      { token: 'textSecondary', light: '#64748b', dark: '#cbd5e1', use: 'Supporting copy' },
-      { token: 'textTertiary', light: '#94a3b8', dark: '#94a3b8', use: 'Placeholders, hints' },
-      { token: 'textDisabled', light: '#cbd5e1', dark: '#475569', use: 'Disabled states' },
-      { token: 'textInverse', light: '#ffffff', dark: '#0f172a', use: 'Text on solid brand fills' },
+      { token: 'text-primary', light: '#1e293b', dark: '#f1f5f9', use: 'Headings, body' },
+      { token: 'text-secondary', light: '#64748b', dark: '#94a3b8', use: 'Supporting copy' },
+      { token: 'text-tertiary', light: '#94a3b8', dark: '#64748b', use: 'Placeholders, hints' },
     ],
   },
   {
@@ -238,10 +245,8 @@ export const semanticGroups: SemanticGroup[] = [
     title: 'Borders',
     description: '1px is the default. 2px only for focus.',
     tokens: [
-      { token: 'borderDefault', light: '#e2e8f0', dark: '#334155', use: 'Cards, inputs' },
-      { token: 'borderSubtle', light: '#f1f5f9', dark: '#1e293b', use: 'Dividers inside a card' },
-      { token: 'borderStrong', light: '#cbd5e1', dark: '#475569', use: 'Emphasis, hover' },
-      { token: 'borderFocus', light: '#10b981', dark: '#34d399', use: 'Focus ring' },
+      { token: 'palette-*-border', light: '#e2e8f0', dark: '#2a3130', use: 'Cards, inputs' },
+      { token: 'palette-*-border-sub', light: '#f1f5f9', dark: '#1b2120', use: 'Dividers inside a card' },
     ],
   },
   {
@@ -249,11 +254,11 @@ export const semanticGroups: SemanticGroup[] = [
     title: 'Brand',
     description: 'The only place brand colour is allowed to enter a component.',
     tokens: [
-      { token: 'brandPrimary', light: '#10b981', dark: '#34d399', use: 'Primary CTA, active nav' },
-      { token: 'brandPrimaryHover', light: '#059669', dark: '#6ee7b7', use: 'Hover' },
-      { token: 'brandPrimarySubtle', light: '#ecfdf5', dark: '#064e3b', use: 'Tinted backgrounds' },
-      { token: 'brandSecondary', light: '#14b8a6', dark: '#14b8a6', use: 'Secondary emphasis' },
-      { token: 'brandAccent', light: '#6c5ce7', dark: '#6c5ce7', use: 'AI, insights, badges' },
+      { token: 'palette-primary', light: '#047857', dark: '#10b981', use: 'Button, link (Verde 700 / Verde)' },
+      { token: 'palette-primary-hover', light: '#065f46', dark: '#34d399', use: 'Hover' },
+      { token: 'palette-primary-on', light: '#ffffff', dark: '#0e1a17', use: 'Text on primary' },
+      { token: 'palette-primary-light', light: '#e7f8f1', dark: '#064e3b', use: 'Tinted backgrounds' },
+      { token: 'palette-accent', light: '#10b981', dark: '#34d399', use: 'Success, progress' },
     ],
   },
 ]
@@ -288,8 +293,8 @@ export const healthSemantics = [
 /* ------------------------------------------------------------------ */
 
 export const fontFamilies = {
-  sans: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-  mono: "'JetBrains Mono', 'Fira Code', monospace",
+  sans: "'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  mono: "'Geist Mono', ui-monospace, Menlo, monospace",
 }
 
 export interface TypeStep {
@@ -302,22 +307,17 @@ export interface TypeStep {
 }
 
 export const typeScale: TypeStep[] = [
-  { token: '5xl', size: 48, lineHeight: 48, use: 'Display — marketing only', weight: 700, tracking: '-0.025em' },
-  { token: '4xl', size: 36, lineHeight: 40, use: 'Headline', weight: 700, tracking: '-0.025em' },
-  { token: '3xl', size: 30, lineHeight: 36, use: 'Page title', weight: 600, tracking: '-0.025em' },
-  { token: '2xl', size: 24, lineHeight: 32, use: 'Section title', weight: 600, tracking: '-0.025em' },
-  { token: 'xl', size: 20, lineHeight: 28, use: 'Subtitle, card title', weight: 600, tracking: '0' },
-  { token: 'lg', size: 18, lineHeight: 28, use: 'Large body, lead', weight: 400, tracking: '0' },
-  { token: 'base', size: 16, lineHeight: 24, use: 'Body — the default', weight: 400, tracking: '0' },
-  { token: 'sm', size: 14, lineHeight: 20, use: 'Captions, helper text', weight: 400, tracking: '0' },
-  { token: 'xs', size: 12, lineHeight: 16, use: 'Labels, badges', weight: 500, tracking: '0.025em' },
+  { token: 'display', size: 56, lineHeight: 60, use: 'Display', weight: 600, tracking: '-0.03em' },
+  { token: 'title', size: 32, lineHeight: 38, use: 'Title', weight: 600, tracking: '-0.02em' },
+  { token: 'subtitle', size: 20, lineHeight: 28, use: 'Subtitle', weight: 500, tracking: '0' },
+  { token: 'body', size: 16, lineHeight: 26, use: 'Body — the default', weight: 400, tracking: '0' },
+  { token: 'caption', size: 12, lineHeight: 16, use: 'Caption — Geist Mono, uppercase', weight: 500, tracking: '0.14em' },
 ]
 
 export const fontWeights = [
-  { token: 'regular', value: 400, use: 'Body copy' },
-  { token: 'medium', value: 500, use: 'Labels, nav items' },
-  { token: 'semibold', value: 600, use: 'Titles, buttons' },
-  { token: 'bold', value: 700, use: 'Headlines, numbers that matter' },
+  { token: 'regular', value: 400, use: 'Text' },
+  { token: 'medium', value: 500, use: 'Emphasis, subtitles, numbers in mono' },
+  { token: 'semibold', value: 600, use: 'Titles' },
 ]
 
 /* ------------------------------------------------------------------ */

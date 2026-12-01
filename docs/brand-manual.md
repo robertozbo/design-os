@@ -3,10 +3,9 @@
 > Live version: `/brand` in Design OS. This document and that page render the same data
 > (`design-os/src/lib/brand-tokens.ts`).
 >
-> **Source of truth for values:** `frontend/src/styles/tokens/{light,dark}.css` — Style Dictionary
-> output, prefix `--nymos*`. If a value here disagrees with that file, that file wins and this
-> document is stale.
-
+> **Source of truth:** the approved brand manual (claude.ai canvas "Nymos · Manual de Marca",
+> 2026-11-01) for the brand, and `frontend/src/styles/theme-palette.css` for what the app ships. The
+> Style Dictionary files in `frontend/src/styles/tokens/` are stale (see Known divergences).
 ---
 
 ## 1. Foundation
@@ -88,21 +87,51 @@ outline (1-colour, currentColor).
 
 ## 4. Colour
 
-Emerald is the brand. Slate carries the interface. Everything else is either a **status** or a
-**clinical reading** — colour is never decorative.
+One main colour. **Green is people:** brand and action. **Teal (Pulso) is data:** lines only, never
+text or a button. Everything else is either a **status** or a **clinical reading**. Colour is never
+decorative.
 
-### 4.1 Brand ramps
+Source: the approved brand manual (claude.ai canvas "Nymos · Manual de Marca", 2026-11-01) and what
+the app ships in `frontend/src/styles/theme-palette.css`.
 
-| Ramp | Role | Base | Notes |
+### 4.1 Brand colours
+
+| Name | Hex | Use |
+|---|---|---|
+| Verde Nymos | `#10b981` | Symbol and highlight. Button on dark grounds, with Noite text |
+| Verde 700 | `#047857` | Button and link on light grounds, with white text |
+| Noite | `#0e1a17` | Dark brand ground: site, app menu (both themes), share image, social posts and stories |
+| Névoa | `#f9fafc` | Light ground of the app and of printed and social pieces |
+| Pulso | `#14b8a6` in the symbol · `#0d9488` as a line on light | Lines only: the pulse, charts |
+| Tinta | `#1e293b` | Text on light grounds |
+| Cinza | `#64748b` | Supporting text |
+| Lobos | `#10b981` · `#86d9c0` | The two sides of the heart in the symbol |
+| Quase preto | `#0a0e0d` | Workspace of the app's dark theme. Noite stays on the menu |
+
+Example proportion in one piece: 40% Noite · 32% Névoa · 14% Verde · 7% Pulso · 7% Tinta. The green
+works because it shows little.
+
+Purple `#6c5ce7` is still used by AI features in the product. It is not a brand colour: never on
+the logo, the site or social pieces.
+
+The full emerald ramp (50–900) stays in `brand-tokens.ts` for tints.
+
+### 4.2 Contrast pairs
+
+| Text | Ground | Ratio | |
 |---|---|---|---|
-| Primary — Emerald | CTAs, active states, brand moments | `#10b981` | `400 #34d399` is the brand primary in dark mode; `600 #059669` is hover |
-| Secondary — Teal | Supporting tone, charts, health data | `#14b8a6` | Hover `#0d9488` |
-| Accent — Purple | AI, insights, notifications | `#6c5ce7` | Custom value, not Tailwind purple. Never a primary action |
-| Neutral — Slate | Surfaces, borders, text | `#64748b` | Cool grey, never warm |
+| Noite | Verde Nymos | 7.0:1 | ✓ |
+| White | Verde 700 | 5.5:1 | ✓ |
+| Verde Nymos | Noite | 7.0:1 | ✓ |
+| Verde Nymos | Quase preto | 7.7:1 | ✓ |
+| Verde 700 | White | 5.5:1 | ✓ |
+| Tinta | Névoa | 14:1 | ✓ |
+| Cinza | White | 4.8:1 | ✓ |
+| White | Verde Nymos | 2.5:1 | ✗ never |
+| Verde Nymos | White | 2.5:1 | ✗ never |
+| Pulso | anything | — | ✗ lines only |
 
-Full 50–900 ramps are in `brand-tokens.ts` and rendered swatch-by-swatch at `/brand`.
-
-### 4.2 Status ramps
+### 4.3 Status ramps
 
 | Ramp | Base | Note |
 |---|---|---|
@@ -111,50 +140,27 @@ Full 50–900 ramps are in `brand-tokens.ts` and rendered swatch-by-swatch at `/
 | Danger | `#c93545` | Custom — desaturated for clinical calm |
 | Info | `#06b6d4` | Cyan |
 
-### 4.3 Semantic tokens
+### 4.4 What the app ships
 
-Components consume **these**, never the ramps.
+Components read `--palette-*` (`theme-palette.css`) through `globals.css`; never a hex.
 
-**Surfaces**
-
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--nymosSurfaceBackground` | `#ffffff` | `#0f172a` | Page background |
-| `--nymosSurfacePrimary` | `#ffffff` | `#1e293b` | Cards, modals |
-| `--nymosSurfaceSecondary` | `#f8fafc` | `#1e293b` | Alternating sections |
-| `--nymosSurfaceTertiary` | `#f1f5f9` | `#334155` | Highlighted rows, chips |
-| `--nymosSurfaceElevated` | `#ffffff` | `#1e293b` | Dropdowns, popovers |
-
-**Text**
-
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--nymosTextPrimary` | `#0f172a` | `#f8fafc` | Headings, body |
-| `--nymosTextSecondary` | `#64748b` | `#cbd5e1` | Supporting copy |
-| `--nymosTextTertiary` | `#94a3b8` | `#94a3b8` | Placeholders, hints |
-| `--nymosTextDisabled` | `#cbd5e1` | `#475569` | Disabled states |
-| `--nymosTextInverse` | `#ffffff` | `#0f172a` | Text on solid brand fills |
-
-**Borders**
-
-| Token | Light | Dark |
+| Role | Light | Dark |
 |---|---|---|
-| `--nymosBorderDefault` | `#e2e8f0` | `#334155` |
-| `--nymosBorderSubtle` | `#f1f5f9` | `#1e293b` |
-| `--nymosBorderStrong` | `#cbd5e1` | `#475569` |
-| `--nymosBorderFocus` | `#10b981` | `#34d399` |
+| Page background | `#f9fafc` Névoa | `#0a0e0d` Quase preto |
+| Card, modal | `#ffffff` | `#111615` |
+| Popover, dropdown | `#ffffff` | `#1b2120` |
+| App menu (shell nav) | `#0e1a17` Noite | `#0e1a17` Noite |
+| Border | `#e2e8f0` | `#2a3130` |
+| Border, subtle | `#f1f5f9` | `#1b2120` |
+| Text | `#1e293b` Tinta | `#f1f5f9` |
+| Text, supporting | `#64748b` Cinza | `#94a3b8` |
+| Primary (button, link) | `#047857` Verde 700 | `#10b981` Verde Nymos |
+| Primary hover | `#065f46` | `#34d399` |
+| Text on primary | `#ffffff` | `#0e1a17` Noite |
+| Primary tint | `#e7f8f1` | `#064e3b` |
+| Accent, success | `#10b981` | `#34d399` |
 
-**Brand**
-
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--nymosBrandPrimary` | `#10b981` | `#34d399` | Primary CTA, active nav |
-| `--nymosBrandPrimaryHover` | `#059669` | `#6ee7b7` | Hover |
-| `--nymosBrandPrimarySubtle` | `#ecfdf5` | `#064e3b` | Tinted backgrounds |
-| `--nymosBrandSecondary` | `#14b8a6` | `#14b8a6` | Secondary emphasis |
-| `--nymosBrandAccent` | `#6c5ce7` | `#6c5ce7` | AI, insights, badges |
-
-### 4.4 Health semantics
+### 4.5 Health semantics
 
 Reserved for the clinical reading of a metric. Never reused for UI state.
 
@@ -165,64 +171,48 @@ Reserved for the clinical reading of a metric. Never reused for UI state.
 | `--nymosSemanticAlert` | `#c93545` | Outside range — act now |
 
 **Do**
-- Exactly one emerald-filled primary action per screen.
+- Exactly one green-filled primary action per screen.
 - Pair every status colour with an icon **and** a label — colour alone fails colour-blind users.
-- Tints 50/100 for backgrounds; 600/700 for text on those backgrounds.
+- Social posts: Noite or Névoa ground, Verde Nymos highlight, solid fills only.
 
 **Don't**
-- Never use brand emerald to mean "healthy" — that is `semanticNormal`.
-- Never introduce a colour outside these ramps, not even for one chart. The only exception is
-  Noite in 4.5.
-- Never set brand emerald text on white below 16px — it fails AA at small sizes.
-
-### 4.5 Noite — dark brand ground
-
-From the approved brand manual (claude.ai canvas "Nymos · Manual de Marca", 2026-11-01). Noite is
-the dark ground of the brand: social posts and stories, the site, the share image and the app menu.
-
-| Name | Hex | Use |
-|---|---|---|
-| Noite | `#0e1a17` | Dark background. Emerald `#10b981` on it reads 7.0:1 |
-
-The product tokens (`frontend/src/styles/tokens/`) still use `slate-900 #0f172a` as the dark
-background; moving them to Noite is a separate change. Solid fills only: the no-gradient-behind-text
-rule still applies.
+- Never use brand green to mean "healthy" — that is `semanticNormal`.
+- Never introduce a colour outside this section, not even for one chart.
+- Never set white text on Verde Nymos, or Verde Nymos text on white (2.5:1).
+- Never set text in Pulso.
 
 ---
 
 ## 5. Typography
 
-| Role | Family | Token |
+**Geist to read, Geist Mono to measure.** Both are free on Google Fonts and already ship in the web
+app (`frontend/src/app/layout.tsx`) and the mobile app.
+
+| Role | Family | Weights |
 |---|---|---|
-| Everything a person reads | **Plus Jakarta Sans** | `--nymosFontFamilySans` |
-| Values a machine produced (IDs, codes, raw measurements) | **JetBrains Mono** | `--nymosFontFamilyMono` |
+| Titles and text | **Geist** | 400 text · 500 emphasis · 600 title |
+| Health numbers and units, captions | **Geist Mono** | 400 · 500 |
 
 ### Type scale
 
-| Token | Size / line-height | Weight | Use |
+| Style | Family · weight | Size / line-height | Tracking |
 |---|---|---|---|
-| `5xl` | 48 / 48 | 700 | Display — marketing only |
-| `4xl` | 36 / 40 | 700 | Headline |
-| `3xl` | 30 / 36 | 600 | Page title |
-| `2xl` | 24 / 32 | 600 | Section title |
-| `xl` | 20 / 28 | 600 | Subtitle, card title |
-| `lg` | 18 / 28 | 400 | Large body, lead |
-| `base` | 16 / 24 | 400 | Body — the default |
-| `sm` | 14 / 20 | 400 | Captions, helper text |
-| `xs` | 12 / 16 | 500 | Labels, badges |
-
-Weights: 400 regular · 500 medium (labels, nav) · 600 semibold (titles, buttons) · 700 bold
-(headlines, numbers that matter). Tracking: −0.025em at 24px and above, 0 below, 0.025em on 12px
-uppercase labels.
+| Display | Geist 600 | 56 / 60 | −3% |
+| Title | Geist 600 | 32 / 38 | −2% |
+| Subtitle | Geist 500 | 20 / 28 | 0 |
+| Body | Geist 400 | 16 / 26 | 0 |
+| Caption | Geist Mono 500, uppercase | 12 | +14% |
 
 **Do**
-- Body copy is 16px. Anything smaller is a label, not prose.
-- Set clinical values in mono when compared column to column.
+- Every health number carries its unit, in mono: `72,4 kg`, `118 mg/dL`, `8.432 passos`.
+- Brazilian number format: comma for decimals, dot for thousands.
+- The logo's name is Geist Bold converted to curves. Always use the logo file; never type the name
+  in its place.
 
 **Don't**
 - No third typeface, ever.
 - No 300 weight — it disappears against light surfaces.
-- No all-caps beyond 12px labels.
+- No all-caps beyond 12px captions.
 
 ---
 
@@ -363,15 +353,16 @@ WCAG 2.1 AA is the floor.
 **Rules**
 
 1. Never hardcode a hex in a component.
-2. Never read a ramp token (`--nymosPrimary500`) from a component — use `--nymosBrandPrimary`.
+2. Never read a ramp from a component — use the role (`--palette-primary`, not a hex or an emerald step).
 3. Every component ships light and dark in the same commit.
-4. New token? Style Dictionary first, then this manual.
+4. New colour? `theme-palette.css` first, then this manual.
 
 **Where things live**
 
 | What | Path |
 |---|---|
-| Generated tokens (source of truth) | `frontend/src/styles/tokens/` |
+| App palette (source of truth) | `frontend/src/styles/theme-palette.css` |
+| Approved brand manual | claude.ai canvas "Nymos · Manual de Marca" (2026-11-01) |
 | This manual, in writing | `design-os/docs/brand-manual.md` |
 | Data behind the live page | `design-os/src/lib/brand-tokens.ts` |
 | Live page | `design-os` → `/brand` |
@@ -388,7 +379,10 @@ Recorded so nobody "fixes" the manual toward the wrong source:
    This manual follows the shipped tokens.
 2. **Design OS product tokens are an approximation.** `product*/design-system/colors.json` says
    `teal / emerald / coral / slate` with DM Sans — that drives the prototype screens in this repo, not
-   the product. The product is Plus Jakarta Sans + emerald-primary.
+   the product. The product is Geist + green-primary (§4–5).
 3. **Status chips do not invert in dark mode.** `dark.css` keeps `Status*Bg` at the 50 step and
    `Status*Text` at 700, so a status chip stays a light tinted chip on a dark surface. Deliberate or not,
    it is what ships — documented here rather than silently corrected.
+4. **The Style Dictionary tokens are stale.** `frontend/src/styles/tokens/{light,dark}.css` still
+   declare `slate-900 #0f172a` as the dark background and Plus Jakarta Sans. The app reads
+   `theme-palette.css` and loads Geist, so §4–5 follow those (2026-12-01).
