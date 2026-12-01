@@ -178,7 +178,8 @@ Reserved for the clinical reading of a metric. Never reused for UI state.
 ### 4.5 Social palette — night
 
 Two extra greens for Instagram and other social posts, so a dark post reads deep and calm instead of
-slate-blue. **Social only:** never in the app, the site UI or a token file.
+slate-blue. **Social only:** never in the app, the site UI or the product tokens
+(`frontend/src/styles/tokens/`).
 
 | Name | Hex | Use |
 |---|---|---|
