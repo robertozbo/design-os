@@ -30,7 +30,7 @@ Top → bottom:
   - OXYGENATION + WEIGHT (linha 3)
   - SLEEP + BIOMARKERS (linha 4)
 - Drag-down ou tap no handle colapsa de volta.
-- Painéis em estado `active`/`alert` continuam acendendo conforme contexto da conversa, mesmo com sheet colapsado (badge ponto no handle).
+- Painéis acendem conforme o assunto da conversa (sono → SLEEP, peso → WEIGHT, exame → BIOMARKERS, coração → HEART RATE…). Com o sheet colapsado, o handle fica ciano e troca o texto pelos painéis acesos (ex.: "HEART RATE · SLEEP · VER"). Alerta (âmbar) vence: handle âmbar e ponto pulsando.
 
 ### Ações com confirmação
 - Mesmo fluxo da web: o assistente propõe, nada é salvo antes do "Confirmar" (toque) ou de um "sim" falado.

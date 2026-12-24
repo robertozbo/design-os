@@ -11,12 +11,13 @@ import { TextComposer } from '@/sections/assistente-nymos/components/TextCompose
 import { MemoryDrawer } from '@/sections/assistente-nymos/components/MemoryDrawer'
 import { HistoryDrawer } from '@/sections/assistente-nymos/components/HistoryDrawer'
 import { HISTORY_ROUTE, MEMORIES_ROUTE } from '@/sections/assistente-nymos/components/AssistenteNymos'
+import { litPanels } from '@/sections/assistente-nymos/components/panel-status'
 
 type SheetState = 'collapsed' | 'expanded'
 
 export function AssistenteNymosMobile({
   userProfile,
-  hudPanels,
+  hudPanels: basePanels,
   currentSession,
   proactiveSuggestion,
   onClose,
@@ -40,6 +41,11 @@ export function AssistenteNymosMobile({
 }: AssistenteNymosProps) {
   const [sheet, setSheet] = useState<SheetState>('collapsed')
   const [textMode, setTextMode] = useState(false)
+  const hudPanels = useMemo(
+    () => litPanels(basePanels, currentSession.highlightedPanelIds),
+    [basePanels, currentSession.highlightedPanelIds],
+  )
+  const litLabels = hudPanels.filter((p) => p.status === 'active' && p.type !== 'identity').map((p) => p.label)
   const [drawer, setDrawer] = useState<'memories' | 'history' | null>(null)
 
   const openMemories = () => {
@@ -60,10 +66,7 @@ export function AssistenteNymosMobile({
     () => hudPanels.some((p) => p.status === 'alert'),
     [hudPanels],
   )
-  const hasActivePanels = useMemo(
-    () => hudPanels.some((p) => p.status === 'active'),
-    [hudPanels],
-  )
+  const hasActivePanels = litLabels.length > 0
 
   const isExpanded = sheet === 'expanded'
   // While an action waits, the card replaces the transcript: it carries the read-back
@@ -426,7 +429,11 @@ export function AssistenteNymosMobile({
               }`}
             />
             <span className="text-teal-300">
-              {isExpanded ? 'Ocultar métricas' : 'Puxe para ver métricas'}
+              {isExpanded
+                ? 'Ocultar métricas'
+                : litLabels.length > 0
+                  ? `${litLabels.join(' · ')} · ver`
+                  : 'Puxe para ver métricas'}
             </span>
             {hasAlertPanels && !isExpanded && (
               <span className="w-1.5 h-1.5 bg-orange-400 rounded-full animate-pulse" />

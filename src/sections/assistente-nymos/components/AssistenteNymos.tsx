@@ -8,6 +8,7 @@ import { Avatar3D } from './Avatar3D'
 import { ControlBar } from './ControlBar'
 import { HistoryDrawer } from './HistoryDrawer'
 import { MemoryDrawer } from './MemoryDrawer'
+import { litPanels } from './panel-status'
 import { HudPanel } from './HudPanel'
 import { HudPanelContent } from './HudPanelContent'
 import { MicIndicator } from './MicIndicator'
@@ -26,7 +27,7 @@ function findPanel(panels: HudPanelData[], id: string): HudPanelData | undefined
 
 export function AssistenteNymos({
   userProfile,
-  hudPanels,
+  hudPanels: basePanels,
   currentSession,
   proactiveSuggestion,
   onClose,
@@ -50,6 +51,7 @@ export function AssistenteNymos({
   onDrillDown: onNavigate,
 }: AssistenteNymosProps) {
   const [textMode, setTextMode] = useState(false)
+  const hudPanels = litPanels(basePanels, currentSession.highlightedPanelIds)
   const [drawer, setDrawer] = useState<'memories' | 'history' | null>(null)
 
   const openMemories = () => {
