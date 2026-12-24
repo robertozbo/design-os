@@ -4,7 +4,7 @@
       "userProfile": "O paciente dono da conta — identidade mascarada (ex: DC.945), idade biológica, altura e peso. Alimenta o painel HUD 'PROFILE' com silhueta corporal e dados básicos.",
       "vitalsSnapshot": "Foto dos sinais vitais mais recentes do User (frequência cardíaca, temperatura, oxigenação, último sono). Renderizados nos painéis HUD ao redor do avatar.",
       "hudPanels": "Painéis angulares ao redor do avatar central, cada um focado num grupo de dados de saúde. Têm 3 estados visuais (idle escurecido, active com glow ciano, alert com borda âmbar) e acendem conforme o tópico atual da conversa.",
-      "currentSession": "Sessão de voz ativa no momento — invocada pelo User há poucos segundos. Mostra o estado atual do avatar (idle/listening/thinking/speaking), estado do microfone e os últimos 3-4 turnos visíveis na transcrição HUD.",
+      "currentSession": "Sessão ativa: o User perguntou do sono (Nymos respondeu e ofereceu a tela de Sono) e depois pediu para registrar o peso. Nymos não salvou: propôs a ação e espera a confirmação dele (pendingAction). Microfone fechado — só abre enquanto o botão está pressionado.",
       "utterances": "Cada turno da conversa entre User e Nymos. Tem autor, texto, timestamp, intent detectado (registro/consulta/conversa/comando) e — quando aplicável — referência à entity criada/consultada e link de drill-down pra section correspondente.",
       "recentSessions": "Histórico das últimas sessões do User para a sub-rota /assistente-nymos/historico. Cada item mostra data, duração, n° de turnos, prévia do primeiro turno do User e tags do que foi feito (registro, consulta, drill-down).",
       "memories": "Fatos e preferências que o Nymos aprendeu sobre o User ao longo das sessões. Cada memory tem categoria, conteúdo, origem (utterance que gerou) e flag de esquecimento. User pode pedir 'Nymos, esquece X' a qualquer momento.",
@@ -97,7 +97,7 @@
       "label": "SLEEP",
       "position": "mid-left",
       "type": "metric-sparkline",
-      "status": "active",
+      "status": "idle",
       "value": 6.2,
       "valueDeltaPct": -4.6,
       "unit": "h avg 7d",
@@ -109,7 +109,7 @@
       "label": "WEIGHT",
       "position": "mid-left",
       "type": "metric-sparkline",
-      "status": "idle",
+      "status": "active",
       "value": 78.5,
       "unit": "kg",
       "trend": [79.1, 79.0, 78.8, 78.6, 78.5, 78.4, 78.5],
@@ -135,14 +135,14 @@
     "id": "vs-2026-05-30-1345",
     "startedAt": "2026-05-30T13:45:12Z",
     "endedAt": null,
-    "durationSeconds": 5,
+    "durationSeconds": 38,
     "device": "mobile",
     "invocationMode": "icon",
-    "avatarState": "listening",
-    "micState": "listening",
+    "avatarState": "speaking",
+    "micState": "idle",
     "ttsMuted": false,
-    "currentIntent": "query",
-    "highlightedPanelIds": [],
+    "currentIntent": "action_confirm",
+    "highlightedPanelIds": ["panel-weight"],
     "utterances": [
       {
         "id": "vu-001",
@@ -151,9 +151,72 @@
         "timestamp": "2026-05-30T13:45:15Z",
         "intent": "query",
         "referencedEntity": null,
-        "drillTo": null
+        "openScreen": null
+      },
+      {
+        "id": "vu-002",
+        "author": "assistant",
+        "text": "Média de 6h12 nas últimas 7 noites, 18 minutos a menos que a semana passada.",
+        "timestamp": "2026-05-30T13:45:18Z",
+        "intent": "query_response",
+        "referencedEntity": {
+          "type": "Metric",
+          "category": "sleep"
+        },
+        "openScreen": {
+          "route": "/metrics/sleep",
+          "label": "Sono"
+        }
+      },
+      {
+        "id": "vu-003",
+        "author": "user",
+        "text": "anota aí que hoje eu tô com 78 e meio",
+        "timestamp": "2026-05-30T13:45:41Z",
+        "intent": "action_request",
+        "referencedEntity": null,
+        "openScreen": null
+      },
+      {
+        "id": "vu-004",
+        "author": "assistant",
+        "text": "Vou registrar seu peso: 78,5 kg, hoje às 13h45. Confirma?",
+        "timestamp": "2026-05-30T13:45:44Z",
+        "intent": "action_confirm",
+        "referencedEntity": {
+          "type": "BodyComposition",
+          "category": "weight"
+        },
+        "openScreen": null
       }
-    ]
+    ],
+    "pendingAction": {
+      "token": "pa_7f3c9e21",
+      "capabilityId": "metrics.log-weight",
+      "kind": "write",
+      "title": "Registrar peso",
+      "readBack": "Vou registrar seu peso: 78,5 kg, hoje às 13h45. Confirma?",
+      "fields": [
+        {
+          "label": "Peso",
+          "value": "78,5 kg"
+        },
+        {
+          "label": "Quando",
+          "value": "Hoje · 13:45"
+        },
+        {
+          "label": "Onde fica",
+          "value": "Composição corporal"
+        }
+      ],
+      "ttlSeconds": 120,
+      "status": "pending",
+      "openScreen": {
+        "route": "/body-composition",
+        "label": "Composição corporal"
+      }
+    }
   },
 
   "recentSessions": [
@@ -163,7 +226,7 @@
       "endedAt": "2026-05-30T12:13:44Z",
       "durationSeconds": 96,
       "device": "mobile",
-      "invocationMode": "wake-word",
+      "invocationMode": "icon",
       "utteranceCount": 6,
       "firstUserUtterance": "Nymos, registra meu almoço: 120g de arroz e 180g de frango grelhado",
       "tags": ["registro", "alimentacao"],

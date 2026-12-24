@@ -59,10 +59,10 @@ export function TranscriptionHud({ utterances, onDrillDown }: TranscriptionHudPr
                   >
                     {u.text}
                   </p>
-                  {u.drillTo && (
+                  {u.openScreen && (
                     <button
                       type="button"
-                      onClick={() => u.drillTo && onDrillDown?.(u.drillTo)}
+                      onClick={() => u.openScreen && onDrillDown?.(u.openScreen.route)}
                       className="
                         mt-2 inline-flex items-center gap-1.5
                         text-[10px] font-mono tracking-widest uppercase
@@ -72,7 +72,7 @@ export function TranscriptionHud({ utterances, onDrillDown }: TranscriptionHudPr
                         transition-colors
                       "
                     >
-                      Ver detalhes
+                      Abrir {u.openScreen.label}
                       <ArrowUpRight className="w-3 h-3" />
                     </button>
                   )}

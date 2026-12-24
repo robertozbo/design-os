@@ -1,9 +1,11 @@
 import data from '@/../product-mobile/sections/assistente-nymos/data.json'
 import type { AssistenteNymosProps } from '@/../product/sections/assistente-nymos/types'
+import { useAssistantDemo } from '@/sections/assistente-nymos/useAssistantDemo'
 import { AssistenteNymosMobile } from './components/AssistenteNymosMobile'
 
 export default function AssistenteNymosMobilePreview() {
   const props = data as unknown as AssistenteNymosProps
+  const demo = useAssistantDemo(props.currentSession)
 
   return (
     <>
@@ -26,7 +28,11 @@ export default function AssistenteNymosMobilePreview() {
           userProfile={props.userProfile}
           vitalsSnapshot={props.vitalsSnapshot}
           hudPanels={props.hudPanels}
-          currentSession={props.currentSession}
+          currentSession={demo.session}
+          onPushToTalkStart={demo.onPushToTalkStart}
+          onPushToTalkEnd={demo.onPushToTalkEnd}
+          onConfirmAction={demo.onConfirmAction}
+          onCancelAction={demo.onCancelAction}
           recentSessions={props.recentSessions}
           memories={props.memories}
           proactiveSuggestion={props.proactiveSuggestion}

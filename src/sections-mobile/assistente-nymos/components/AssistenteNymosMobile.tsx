@@ -6,6 +6,7 @@ import { VoiceWaveformOverlay } from '@/sections/assistente-nymos/components/Voi
 import { HudPanel } from '@/sections/assistente-nymos/components/HudPanel'
 import { HudPanelContent } from '@/sections/assistente-nymos/components/HudPanelContent'
 import { MicIndicator } from '@/sections/assistente-nymos/components/MicIndicator'
+import { ActionConfirmCard } from '@/sections/assistente-nymos/components/ActionConfirmCard'
 
 type SheetState = 'collapsed' | 'expanded'
 
@@ -21,6 +22,10 @@ export function AssistenteNymosMobile({
   onAcceptProactive,
   onDismissProactive,
   onOpenHistory,
+  onPushToTalkStart,
+  onPushToTalkEnd,
+  onConfirmAction,
+  onCancelAction,
 }: AssistenteNymosProps) {
   const [sheet, setSheet] = useState<SheetState>('collapsed')
 
@@ -34,6 +39,9 @@ export function AssistenteNymosMobile({
   )
 
   const isExpanded = sheet === 'expanded'
+  // While an action waits, the card replaces the transcript: it carries the read-back
+  const awaitingConfirm =
+    currentSession.pendingAction?.status === 'pending' && currentSession.avatarState !== 'listening'
   const avatarScale = isExpanded ? 'scale-[0.55]' : 'scale-100'
 
   const formatTime = (iso: string) =>
@@ -142,13 +150,14 @@ export function AssistenteNymosMobile({
       <div
         className={`
           relative z-10 mx-auto mt-4 mb-3
-          transition-transform duration-500 ease-out
+          transition-all duration-500 ease-out
           ${avatarScale}
         `}
-        style={{
-          width: 'min(70vw, 320px)',
-          height: 'min(84vw, 384px)',
-        }}
+        style={
+          awaitingConfirm
+            ? { width: 'min(46vw, 200px)', height: 'min(55vw, 240px)' }
+            : { width: 'min(70vw, 320px)', height: 'min(84vw, 384px)' }
+        }
       >
         <Avatar3D state={currentSession.avatarState} />
         {/* Corner brackets */}
@@ -189,9 +198,7 @@ export function AssistenteNymosMobile({
         </span>
         {currentSession.avatarState === 'listening' ? (
           <span className="text-sm font-light text-slate-100 leading-snug mt-1 min-h-[1.4em]">
-            {currentSession.utterances.filter((u) => u.author === 'user').slice(-1)[0]?.text || (
-              <span className="text-slate-500 italic font-mono text-xs">escutando…</span>
-            )}
+              <span className="text-slate-500 italic font-mono text-xs">escutando… solte para enviar</span>
             <span
               className="inline-block w-[2px] h-[1em] bg-teal-300 ml-1 align-middle"
               style={{ animation: 'nymos-blink 0.85s steps(2) infinite' }}
@@ -213,6 +220,7 @@ export function AssistenteNymosMobile({
           transition-opacity duration-300
           ${
             isExpanded ||
+            awaitingConfirm ||
             currentSession.avatarState === 'listening' ||
             (currentSession.avatarState === 'idle' &&
               !currentSession.utterances.some((u) => u.author === 'user'))
@@ -260,10 +268,10 @@ export function AssistenteNymosMobile({
                     >
                       {u.text}
                     </p>
-                    {u.drillTo && (
+                    {u.openScreen && (
                       <button
                         type="button"
-                        onClick={() => u.drillTo && onDrillDown?.(u.drillTo)}
+                        onClick={() => u.openScreen && onDrillDown?.(u.openScreen.route)}
                         className="
                           mt-2 inline-flex items-center gap-1.5
                           text-[10px] font-mono tracking-widest uppercase
@@ -272,7 +280,7 @@ export function AssistenteNymosMobile({
                           px-2.5 py-1
                         "
                       >
-                        Ver detalhes →
+                        Abrir {u.openScreen.label} →
                       </button>
                     )}
                   </div>
@@ -283,15 +291,32 @@ export function AssistenteNymosMobile({
         </div>
       </div>
 
+      {/* Server-held pending action — nothing runs until the user confirms */}
+      {awaitingConfirm && currentSession.pendingAction && !isExpanded && (
+        <div className="relative z-10 mt-3 px-4">
+          <ActionConfirmCard
+            action={currentSession.pendingAction}
+            onConfirm={onConfirmAction}
+            onCancel={onCancelAction}
+            onOpenScreen={onDrillDown}
+          />
+        </div>
+      )}
+
       {/* Mic + controls */}
       <div
         className={`
-          relative z-10 flex items-center justify-center gap-4 mt-5
+          relative z-10 flex items-center justify-center gap-4 mt-5 pb-24
           transition-opacity duration-300
           ${isExpanded ? 'opacity-0 pointer-events-none' : 'opacity-100'}
         `}
       >
-        <MicIndicator state={currentSession.micState} />
+        <MicIndicator
+          state={currentSession.micState}
+          size="lg"
+          onPressStart={onPushToTalkStart}
+          onPressEnd={onPushToTalkEnd}
+        />
         <div className="flex items-center gap-2">
           <ControlIconButton
             label={currentSession.ttsMuted ? 'Ativar voz' : 'Silenciar voz'}

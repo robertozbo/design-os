@@ -8,7 +8,7 @@ Versão mobile (PWA / app nativo) da experiência fullscreen de conversa com o A
 ### Invocação
 - **FAB persistente** com mini-mesh + scanner ativo no canto inferior-direito do shell mobile do Nymos (ao lado do tab bar, levitando 12px acima).
 - Toque no FAB → **transição alien reveal** (mesmo efeito da web: partículas convergindo, mesh se montando) e a tela do assistente cobre 100% do app.
-- Wake-word **"Ei Nymos"** funciona com a tela bloqueada quando a PWA é instalada e o User concedeu microphone-always.
+- **Sem wake-word**: o microfone só abre com o botão pressionado (push-to-talk). Mãos-livres é fase posterior.
 - Gestualidade adicional mobile: **shake-to-invoke** (opt-in nas configurações) — chacoalhar o aparelho 2x abre o assistente.
 
 ### Layout fullscreen (estado padrão: sheet colapsado)
@@ -18,7 +18,7 @@ Top → bottom:
 2. **Avatar mesh** centralizado ocupando ~50% da altura útil. Estados visuais (`idle`/`listening`/`thinking`/`speaking`) idênticos à web.
 3. Caption do estado abaixo do avatar (`SCANNING` · `LISTENING` · `PROCESSING` · `SPEAKING`).
 4. **Transcrição compacta** mostrando os últimos 2 turnos com chip de drill-down quando aplicável.
-5. **Controles centrais**: mic indicator grande (botão principal) + barra horizontal lateral com TTS mute, teclado, fechar.
+5. **Controles centrais**: botão de microfone grande (segure para falar, solte para enviar) + barra horizontal lateral com TTS mute, teclado, fechar.
 6. **Bottom sheet com handle** mostrando "PUXE PARA VER MÉTRICAS" — peek de 24px do topo do sheet visível.
 
 ### Pull-up sheet expandido
@@ -32,9 +32,10 @@ Top → bottom:
 - Drag-down ou tap no handle colapsa de volta.
 - Painéis em estado `active`/`alert` continuam acendendo conforme contexto da conversa, mesmo com sheet colapsado (badge ponto no handle).
 
-### Registro por voz
-- Idêntico à web em fluxo.
-- Confirmação visual: toast HUD breve no topo do avatar com check ciano + "Salvo: …" + chip "ver registro".
+### Ações com confirmação
+- Mesmo fluxo da web: o assistente propõe, nada é salvo antes do "Confirmar" (toque) ou de um "sim" falado.
+- Enquanto a ação espera, o avatar encolhe e o **cartão de confirmação** ocupa o lugar da transcrição, logo acima do microfone.
+- Confirmado: resposta curta + chip **Abrir {tela}**.
 
 ### Sugestão proativa
 - Aparece como **card flutuante âmbar no topo** (logo abaixo da status bar) com auto-dismiss em 8s se não respondida, ao contrário da web onde aparece em destaque central. Tap no card abre detalhe; swipe-up dispensa.
@@ -56,7 +57,7 @@ Top → bottom:
 - Bottom: `env(safe-area-inset-bottom)` no control bar e no handle do sheet.
 
 ### Touch targets
-- Mic indicator: 64x64px (maior que web pra ser touch primário).
+- Botão de push-to-talk: 64x64px (maior que web pra ser touch primário). Segurar não abre menu de contexto nem seleciona texto.
 - Botões de controle: 48x48px mínimo.
 - Handle do sheet: área de toque 44x44 mesmo que visual seja menor.
 

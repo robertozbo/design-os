@@ -2,6 +2,8 @@ import type {
   AssistenteNymosProps,
   HudPanel as HudPanelData,
 } from '@/../product/sections/assistente-nymos/types'
+import { useEffect } from 'react'
+import { ActionConfirmCard } from './ActionConfirmCard'
 import { Avatar3D } from './Avatar3D'
 import { ControlBar } from './ControlBar'
 import { HudPanel } from './HudPanel'
@@ -27,7 +29,40 @@ export function AssistenteNymos({
   onDrillDown,
   onAcceptProactive,
   onDismissProactive,
+  onPushToTalkStart,
+  onPushToTalkEnd,
+  onConfirmAction,
+  onCancelAction,
 }: AssistenteNymosProps) {
+  const micState = currentSession.micState
+  const pendingAction = currentSession.pendingAction
+  // While an action waits, the card replaces the transcript: it carries the read-back
+  const awaitingConfirm =
+    pendingAction?.status === 'pending' && currentSession.avatarState !== 'listening'
+
+  // Desktop push-to-talk: hold Space, release to send
+  useEffect(() => {
+    const isTyping = (t: EventTarget | null) =>
+      t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA'].includes(t.tagName))
+    const down = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || e.repeat || isTyping(e.target)) return
+      if (micState === 'muted' || micState === 'thinking') return
+      e.preventDefault()
+      onPushToTalkStart?.()
+    }
+    const up = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || isTyping(e.target)) return
+      e.preventDefault()
+      if (micState === 'listening') onPushToTalkEnd?.()
+    }
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+    }
+  }, [micState, onPushToTalkStart, onPushToTalkEnd])
+
   const bioDiagnostic = findPanel(hudPanels, 'panel-bio-diagnostic')
   const profile = findPanel(hudPanels, 'panel-profile')
   const heartRate = findPanel(hudPanels, 'panel-heart-rate')
@@ -208,10 +243,7 @@ export function AssistenteNymos({
               </span>
               {currentSession.avatarState === 'listening' ? (
                 <span className="text-sm sm:text-base font-light text-slate-100 leading-snug min-h-[1.5em]">
-                  {currentSession.utterances.filter((u) => u.author === 'user').slice(-1)[0]
-                    ?.text || (
-                    <span className="text-slate-500 italic font-mono text-xs">escutando…</span>
-                  )}
+                    <span className="text-slate-500 italic font-mono text-xs">escutando… solte para enviar</span>
                   <span
                     className="inline-block w-[2px] h-[1em] bg-teal-300 ml-1 align-middle"
                     style={{ animation: 'nymos-blink 0.85s steps(2) infinite' }}
@@ -274,8 +306,21 @@ export function AssistenteNymos({
             </div>
           )}
 
+          {/* Server-held pending action — nothing runs until the user confirms */}
+          {awaitingConfirm && pendingAction && (
+            <div className="pointer-events-auto">
+              <ActionConfirmCard
+                action={pendingAction}
+                onConfirm={onConfirmAction}
+                onCancel={onCancelAction}
+                onOpenScreen={onDrillDown}
+              />
+            </div>
+          )}
+
           {/* Past-turn transcription — hidden during idle and during live capture */}
-          {currentSession.avatarState !== 'idle' &&
+          {!awaitingConfirm &&
+            currentSession.avatarState !== 'idle' &&
             currentSession.avatarState !== 'listening' &&
             currentSession.utterances.some((u) => u.author === 'user') && (
               <div className="pointer-events-auto">
@@ -287,7 +332,11 @@ export function AssistenteNymos({
             )}
 
           <div className="pointer-events-auto flex items-end justify-center gap-4 md:gap-6">
-            <MicIndicator state={currentSession.micState} />
+            <MicIndicator
+              state={micState}
+              onPressStart={onPushToTalkStart}
+              onPressEnd={onPushToTalkEnd}
+            />
             <ControlBar
               ttsMuted={currentSession.ttsMuted}
               micMuted={currentSession.micState === 'muted'}

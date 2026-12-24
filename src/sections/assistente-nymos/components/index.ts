@@ -1,3 +1,4 @@
+export { ActionConfirmCard } from './ActionConfirmCard'
 export { AssistenteNymos } from './AssistenteNymos'
 export { AvatarMesh } from './AvatarMesh'
 export { ControlBar } from './ControlBar'
