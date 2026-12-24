@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react'
 import { ActionConfirmCard } from './ActionConfirmCard'
 import { Avatar3D } from './Avatar3D'
 import { ControlBar } from './ControlBar'
+import { HistoryDrawer } from './HistoryDrawer'
+import { MemoryDrawer } from './MemoryDrawer'
 import { HudPanel } from './HudPanel'
 import { HudPanelContent } from './HudPanelContent'
 import { MicIndicator } from './MicIndicator'
@@ -13,6 +15,10 @@ import { TextComposer } from './TextComposer'
 import { ProactivePill } from './ProactivePill'
 import { TranscriptionHud } from './TranscriptionHud'
 import { VoiceWaveformOverlay } from './VoiceWaveformOverlay'
+
+/** Sub-pages of the assistant open as drawers instead of leaving the session */
+export const MEMORIES_ROUTE = '/assistente-nymos/memorias'
+export const HISTORY_ROUTE = '/assistente-nymos/historico'
 
 function findPanel(panels: HudPanelData[], id: string): HudPanelData | undefined {
   return panels.find((p) => p.id === id)
@@ -27,7 +33,6 @@ export function AssistenteNymos({
   onToggleMic,
   onToggleTts,
   onSwitchToText,
-  onDrillDown,
   onAcceptProactive,
   onDismissProactive,
   onPushToTalkStart,
@@ -35,8 +40,31 @@ export function AssistenteNymos({
   onConfirmAction,
   onCancelAction,
   onSendText,
+  recentSessions,
+  memories,
+  onForgetMemory,
+  onOpenMemories,
+  onOpenHistory,
+  onSelectSession,
+  onExportSession,
+  onDrillDown: onNavigate,
 }: AssistenteNymosProps) {
   const [textMode, setTextMode] = useState(false)
+  const [drawer, setDrawer] = useState<'memories' | 'history' | null>(null)
+
+  const openMemories = () => {
+    onOpenMemories?.()
+    setDrawer('memories')
+  }
+  const openHistory = () => {
+    onOpenHistory?.()
+    setDrawer('history')
+  }
+  const onDrillDown = (route: string) => {
+    if (route === MEMORIES_ROUTE) return openMemories()
+    if (route === HISTORY_ROUTE) return openHistory()
+    onNavigate?.(route)
+  }
   const micState = currentSession.micState
   const pendingAction = currentSession.pendingAction
   // While an action waits, the card replaces the transcript: it carries the read-back
@@ -121,6 +149,13 @@ export function AssistenteNymos({
           </span>
         </div>
         <div className="flex items-center gap-3">
+          <button type="button" onClick={openMemories} className="hover:text-teal-300 transition-colors">
+            Memória
+          </button>
+          <button type="button" onClick={openHistory} className="hover:text-teal-300 transition-colors">
+            Histórico
+          </button>
+          <span className="text-slate-600">|</span>
           <span className="hidden md:inline tabular-nums">
             {formatTime(currentSession.startedAt)}
           </span>
@@ -370,6 +405,18 @@ export function AssistenteNymos({
           </div>
         </div>
       </div>
+
+      {drawer === 'memories' && (
+        <MemoryDrawer memories={memories} onForget={onForgetMemory} onClose={() => setDrawer(null)} />
+      )}
+      {drawer === 'history' && (
+        <HistoryDrawer
+          sessions={recentSessions}
+          onSelect={onSelectSession}
+          onExport={onExportSession}
+          onClose={() => setDrawer(null)}
+        />
+      )}
     </div>
   )
 }

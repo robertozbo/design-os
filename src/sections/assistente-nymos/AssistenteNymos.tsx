@@ -5,7 +5,7 @@ import { AssistenteNymos as AssistenteNymosView } from './components/AssistenteN
 
 export default function AssistenteNymosPreview() {
   const props = data as unknown as AssistenteNymosProps
-  const demo = useAssistantDemo(props.currentSession)
+  const demo = useAssistantDemo(props.currentSession, props.memories)
 
   return (
     <>
@@ -31,7 +31,7 @@ export default function AssistenteNymosPreview() {
           onConfirmAction={demo.onConfirmAction}
           onCancelAction={demo.onCancelAction}
           recentSessions={props.recentSessions}
-          memories={props.memories}
+          memories={demo.memories}
           proactiveSuggestion={props.proactiveSuggestion}
           onInvoke={(mode) =>
             console.log('[AssistenteNymos] invoke:', mode)
@@ -50,9 +50,7 @@ export default function AssistenteNymosPreview() {
           onDrillDown={(path) =>
             console.log('[AssistenteNymos] drill down:', path)
           }
-          onForgetMemory={(id) =>
-            console.log('[AssistenteNymos] forget memory:', id)
-          }
+          onForgetMemory={demo.onForgetMemory}
           onOpenMemories={() =>
             console.log('[AssistenteNymos] open memories')
           }

@@ -8,6 +8,9 @@ import { HudPanelContent } from '@/sections/assistente-nymos/components/HudPanel
 import { MicIndicator } from '@/sections/assistente-nymos/components/MicIndicator'
 import { ActionConfirmCard } from '@/sections/assistente-nymos/components/ActionConfirmCard'
 import { TextComposer } from '@/sections/assistente-nymos/components/TextComposer'
+import { MemoryDrawer } from '@/sections/assistente-nymos/components/MemoryDrawer'
+import { HistoryDrawer } from '@/sections/assistente-nymos/components/HistoryDrawer'
+import { HISTORY_ROUTE, MEMORIES_ROUTE } from '@/sections/assistente-nymos/components/AssistenteNymos'
 
 type SheetState = 'collapsed' | 'expanded'
 
@@ -19,10 +22,16 @@ export function AssistenteNymosMobile({
   onClose,
   onToggleTts,
   onSwitchToText,
-  onDrillDown,
+  onDrillDown: onNavigate,
   onAcceptProactive,
   onDismissProactive,
   onOpenHistory,
+  onOpenMemories,
+  onForgetMemory,
+  onSelectSession,
+  onExportSession,
+  recentSessions,
+  memories,
   onPushToTalkStart,
   onPushToTalkEnd,
   onConfirmAction,
@@ -31,6 +40,21 @@ export function AssistenteNymosMobile({
 }: AssistenteNymosProps) {
   const [sheet, setSheet] = useState<SheetState>('collapsed')
   const [textMode, setTextMode] = useState(false)
+  const [drawer, setDrawer] = useState<'memories' | 'history' | null>(null)
+
+  const openMemories = () => {
+    onOpenMemories?.()
+    setDrawer('memories')
+  }
+  const openHistory = () => {
+    onOpenHistory?.()
+    setDrawer('history')
+  }
+  const onDrillDown = (route: string) => {
+    if (route === MEMORIES_ROUTE) return openMemories()
+    if (route === HISTORY_ROUTE) return openHistory()
+    onNavigate?.(route)
+  }
 
   const hasAlertPanels = useMemo(
     () => hudPanels.some((p) => p.status === 'alert'),
@@ -85,16 +109,20 @@ export function AssistenteNymosMobile({
       >
         <button
           type="button"
-          onClick={onOpenHistory}
+          onClick={openHistory}
           className="flex items-center gap-2 hover:text-teal-300 transition-colors"
         >
           <span className="w-1.5 h-1.5 bg-teal-300 rounded-full animate-pulse" />
           <span>Histórico</span>
         </button>
-        <span className="text-teal-300/80">Bio Diagnostic</span>
-        <span className="tabular-nums text-slate-500">
-          {formatTime(currentSession.startedAt)}
-        </span>
+        <span className="text-teal-300/80 tabular-nums">{formatTime(currentSession.startedAt)}</span>
+        <button
+          type="button"
+          onClick={openMemories}
+          className="hover:text-teal-300 transition-colors"
+        >
+          Memória
+        </button>
       </div>
 
       {/* Proactive suggestion — top-floating card */}
@@ -425,6 +453,18 @@ export function AssistenteNymosMobile({
           ))}
         </div>
       </div>
+      {drawer === 'memories' && (
+        <MemoryDrawer layout="sheet" memories={memories} onForget={onForgetMemory} onClose={() => setDrawer(null)} />
+      )}
+      {drawer === 'history' && (
+        <HistoryDrawer
+          layout="sheet"
+          sessions={recentSessions}
+          onSelect={onSelectSession}
+          onExport={onExportSession}
+          onClose={() => setDrawer(null)}
+        />
+      )}
     </div>
   )
 }

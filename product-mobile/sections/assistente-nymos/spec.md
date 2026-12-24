@@ -50,9 +50,14 @@ Top → bottom:
 - "Tchau Nymos" por voz.
 - Transição de saída inversa (mesh se dispersa + fade).
 
+### Memória
+- Toque em "MEMÓRIA" no canto superior-direito, ou pergunte "o que você sabe sobre mim?" (a resposta traz o chip **Abrir Memória**).
+- Abre como sheet: memórias agrupadas por categoria (Restrições, Metas, Horários, Rotina, Preferências, Contexto), cada uma com **Esquecer**. Rodapé: só o User vê; nada vai a profissionais sem consentimento.
+
 ### Histórico
-- Acessível por toque no badge "HISTÓRICO" no canto superior-esquerdo da tela ativa.
+- Acessível por toque no badge "HISTÓRICO" no canto superior-esquerdo da tela ativa, ou pedindo "meu histórico".
 - Abre como **modal sheet** mostrando lista cronológica das últimas sessões — não navega pra outra rota.
+- Cada sessão mostra data, duração, turnos e a primeira fala; tocar expande tags, o que foi salvo e **Exportar JSON** (portabilidade LGPD).
 
 ## UI Requirements
 

@@ -5,7 +5,7 @@ import { AssistenteNymosMobile } from './components/AssistenteNymosMobile'
 
 export default function AssistenteNymosMobilePreview() {
   const props = data as unknown as AssistenteNymosProps
-  const demo = useAssistantDemo(props.currentSession)
+  const demo = useAssistantDemo(props.currentSession, props.memories)
 
   return (
     <>
@@ -34,7 +34,7 @@ export default function AssistenteNymosMobilePreview() {
           onConfirmAction={demo.onConfirmAction}
           onCancelAction={demo.onCancelAction}
           recentSessions={props.recentSessions}
-          memories={props.memories}
+          memories={demo.memories}
           proactiveSuggestion={props.proactiveSuggestion}
           onInvoke={(mode) => console.log('[mobile] invoke:', mode)}
           onClose={() => console.log('[mobile] close')}
@@ -43,7 +43,7 @@ export default function AssistenteNymosMobilePreview() {
           onSwitchToText={() => console.log('[mobile] switch to text')}
           onSendText={demo.onSendText}
           onDrillDown={(p) => console.log('[mobile] drill down:', p)}
-          onForgetMemory={(id) => console.log('[mobile] forget memory:', id)}
+          onForgetMemory={demo.onForgetMemory}
           onOpenMemories={() => console.log('[mobile] open memories')}
           onAcceptProactive={(id) => console.log('[mobile] accept proactive:', id)}
           onDismissProactive={(id) => console.log('[mobile] dismiss proactive:', id)}
