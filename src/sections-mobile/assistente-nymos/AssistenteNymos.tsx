@@ -41,7 +41,7 @@ export default function AssistenteNymosMobilePreview() {
           onToggleMic={(next) => console.log('[mobile] toggle mic:', next)}
           onToggleTts={(next) => console.log('[mobile] toggle tts:', next)}
           onSwitchToText={() => console.log('[mobile] switch to text')}
-          onSendText={(t) => console.log('[mobile] send text:', t)}
+          onSendText={demo.onSendText}
           onDrillDown={(p) => console.log('[mobile] drill down:', p)}
           onForgetMemory={(id) => console.log('[mobile] forget memory:', id)}
           onOpenMemories={() => console.log('[mobile] open memories')}

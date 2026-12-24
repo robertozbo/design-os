@@ -3,6 +3,7 @@ import { Keyboard, Volume2, VolumeX, X } from 'lucide-react'
 interface ControlBarProps {
   ttsMuted: boolean
   micMuted: boolean
+  textMode?: boolean
   onToggleMic?: () => void
   onToggleTts?: () => void
   onSwitchToText?: () => void
@@ -51,6 +52,7 @@ function ControlButton({ onClick, label, active, danger, children }: ControlButt
 export function ControlBar({
   ttsMuted,
   micMuted,
+  textMode,
   onToggleMic,
   onToggleTts,
   onSwitchToText,
@@ -70,7 +72,11 @@ export function ControlBar({
         {ttsMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
       </ControlButton>
 
-      <ControlButton onClick={onSwitchToText} label="Digitar em vez de falar">
+      <ControlButton
+        onClick={onSwitchToText}
+        label={textMode ? 'Voltar para voz' : 'Digitar em vez de falar'}
+        active={textMode}
+      >
         <Keyboard className="w-4 h-4" />
       </ControlButton>
 

@@ -46,9 +46,7 @@ export default function AssistenteNymosPreview() {
           onSwitchToText={() =>
             console.log('[AssistenteNymos] switch to text')
           }
-          onSendText={(text) =>
-            console.log('[AssistenteNymos] send text:', text)
-          }
+          onSendText={demo.onSendText}
           onDrillDown={(path) =>
             console.log('[AssistenteNymos] drill down:', path)
           }

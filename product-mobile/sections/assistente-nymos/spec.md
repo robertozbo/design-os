@@ -37,6 +37,10 @@ Top → bottom:
 - Enquanto a ação espera, o avatar encolhe e o **cartão de confirmação** ocupa o lugar da transcrição, logo acima do microfone.
 - Confirmado: resposta curta + chip **Abrir {tela}**.
 
+### Modo digitar
+- O botão de teclado troca o microfone e a barra de controles pelo campo de texto (enviar + voltar para voz).
+- Mesmo assistente e mesma confirmação da voz: com ação pendente, o campo sugere *Digite “sim” ou “não”*.
+
 ### Sugestão proativa
 - Aparece como **card flutuante âmbar no topo** (logo abaixo da status bar) com auto-dismiss em 8s se não respondida, ao contrário da web onde aparece em destaque central. Tap no card abre detalhe; swipe-up dispensa.
 

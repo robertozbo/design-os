@@ -2,13 +2,14 @@ import type {
   AssistenteNymosProps,
   HudPanel as HudPanelData,
 } from '@/../product/sections/assistente-nymos/types'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { ActionConfirmCard } from './ActionConfirmCard'
 import { Avatar3D } from './Avatar3D'
 import { ControlBar } from './ControlBar'
 import { HudPanel } from './HudPanel'
 import { HudPanelContent } from './HudPanelContent'
 import { MicIndicator } from './MicIndicator'
+import { TextComposer } from './TextComposer'
 import { ProactivePill } from './ProactivePill'
 import { TranscriptionHud } from './TranscriptionHud'
 import { VoiceWaveformOverlay } from './VoiceWaveformOverlay'
@@ -33,7 +34,9 @@ export function AssistenteNymos({
   onPushToTalkEnd,
   onConfirmAction,
   onCancelAction,
+  onSendText,
 }: AssistenteNymosProps) {
+  const [textMode, setTextMode] = useState(false)
   const micState = currentSession.micState
   const pendingAction = currentSession.pendingAction
   // While an action waits, the card replaces the transcript: it carries the read-back
@@ -45,13 +48,13 @@ export function AssistenteNymos({
     const isTyping = (t: EventTarget | null) =>
       t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA'].includes(t.tagName))
     const down = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || e.repeat || isTyping(e.target)) return
+      if (textMode || e.code !== 'Space' || e.repeat || isTyping(e.target)) return
       if (micState === 'muted' || micState === 'thinking') return
       e.preventDefault()
       onPushToTalkStart?.()
     }
     const up = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || isTyping(e.target)) return
+      if (textMode || e.code !== 'Space' || isTyping(e.target)) return
       e.preventDefault()
       if (micState === 'listening') onPushToTalkEnd?.()
     }
@@ -61,7 +64,7 @@ export function AssistenteNymos({
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
     }
-  }, [micState, onPushToTalkStart, onPushToTalkEnd])
+  }, [textMode, micState, onPushToTalkStart, onPushToTalkEnd])
 
   const bioDiagnostic = findPanel(hudPanels, 'panel-bio-diagnostic')
   const profile = findPanel(hudPanels, 'panel-profile')
@@ -314,13 +317,13 @@ export function AssistenteNymos({
                 onConfirm={onConfirmAction}
                 onCancel={onCancelAction}
                 onOpenScreen={onDrillDown}
+                textMode={textMode}
               />
             </div>
           )}
 
           {/* Past-turn transcription — hidden during idle and during live capture */}
           {!awaitingConfirm &&
-            currentSession.avatarState !== 'idle' &&
             currentSession.avatarState !== 'listening' &&
             currentSession.utterances.some((u) => u.author === 'user') && (
               <div className="pointer-events-auto">
@@ -332,11 +335,22 @@ export function AssistenteNymos({
             )}
 
           <div className="pointer-events-auto flex items-end justify-center gap-4 md:gap-6">
-            <MicIndicator
-              state={micState}
-              onPressStart={onPushToTalkStart}
-              onPressEnd={onPushToTalkEnd}
-            />
+            {textMode ? (
+              <div className="flex-1 max-w-xl">
+                <TextComposer
+                  awaitingConfirm={awaitingConfirm}
+                  disabled={micState === 'thinking'}
+                  onSend={onSendText}
+                  onSwitchToVoice={() => setTextMode(false)}
+                />
+              </div>
+            ) : (
+              <MicIndicator
+                state={micState}
+                onPressStart={onPushToTalkStart}
+                onPressEnd={onPushToTalkEnd}
+              />
+            )}
             <ControlBar
               ttsMuted={currentSession.ttsMuted}
               micMuted={currentSession.micState === 'muted'}
@@ -346,7 +360,11 @@ export function AssistenteNymos({
               onToggleTts={() =>
                 onToggleTts?.(currentSession.ttsMuted ? 'on' : 'off')
               }
-              onSwitchToText={onSwitchToText}
+              textMode={textMode}
+              onSwitchToText={() => {
+                if (!textMode) onSwitchToText?.()
+                setTextMode((m) => !m)
+              }}
               onClose={onClose}
             />
           </div>

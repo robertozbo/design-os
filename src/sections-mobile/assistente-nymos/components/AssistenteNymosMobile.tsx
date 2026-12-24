@@ -7,6 +7,7 @@ import { HudPanel } from '@/sections/assistente-nymos/components/HudPanel'
 import { HudPanelContent } from '@/sections/assistente-nymos/components/HudPanelContent'
 import { MicIndicator } from '@/sections/assistente-nymos/components/MicIndicator'
 import { ActionConfirmCard } from '@/sections/assistente-nymos/components/ActionConfirmCard'
+import { TextComposer } from '@/sections/assistente-nymos/components/TextComposer'
 
 type SheetState = 'collapsed' | 'expanded'
 
@@ -26,8 +27,10 @@ export function AssistenteNymosMobile({
   onPushToTalkEnd,
   onConfirmAction,
   onCancelAction,
+  onSendText,
 }: AssistenteNymosProps) {
   const [sheet, setSheet] = useState<SheetState>('collapsed')
+  const [textMode, setTextMode] = useState(false)
 
   const hasAlertPanels = useMemo(
     () => hudPanels.some((p) => p.status === 'alert'),
@@ -222,8 +225,7 @@ export function AssistenteNymosMobile({
             isExpanded ||
             awaitingConfirm ||
             currentSession.avatarState === 'listening' ||
-            (currentSession.avatarState === 'idle' &&
-              !currentSession.utterances.some((u) => u.author === 'user'))
+            !currentSession.utterances.some((u) => u.author === 'user')
               ? 'opacity-0 pointer-events-none h-0 overflow-hidden mt-0'
               : 'opacity-100'
           }
@@ -299,6 +301,7 @@ export function AssistenteNymosMobile({
             onConfirm={onConfirmAction}
             onCancel={onCancelAction}
             onOpenScreen={onDrillDown}
+            textMode={textMode}
           />
         </div>
       )}
@@ -311,13 +314,24 @@ export function AssistenteNymosMobile({
           ${isExpanded ? 'opacity-0 pointer-events-none' : 'opacity-100'}
         `}
       >
-        <MicIndicator
-          state={currentSession.micState}
-          size="lg"
-          onPressStart={onPushToTalkStart}
-          onPressEnd={onPushToTalkEnd}
-        />
-        <div className="flex items-center gap-2">
+        {textMode ? (
+          <div className="flex-1 px-4">
+            <TextComposer
+              awaitingConfirm={awaitingConfirm}
+              disabled={currentSession.micState === 'thinking'}
+              onSend={onSendText}
+              onSwitchToVoice={() => setTextMode(false)}
+            />
+          </div>
+        ) : (
+          <MicIndicator
+            state={currentSession.micState}
+            size="lg"
+            onPressStart={onPushToTalkStart}
+            onPressEnd={onPushToTalkEnd}
+          />
+        )}
+        <div className={`flex items-center gap-2 ${textMode ? 'hidden' : ''}`}>
           <ControlIconButton
             label={currentSession.ttsMuted ? 'Ativar voz' : 'Silenciar voz'}
             onClick={() => onToggleTts?.(currentSession.ttsMuted ? 'on' : 'off')}
@@ -331,7 +345,10 @@ export function AssistenteNymosMobile({
           </ControlIconButton>
           <ControlIconButton
             label="Digitar"
-            onClick={() => onSwitchToText?.()}
+            onClick={() => {
+              onSwitchToText?.()
+              setTextMode(true)
+            }}
           >
             <Keyboard className="w-4 h-4" />
           </ControlIconButton>
