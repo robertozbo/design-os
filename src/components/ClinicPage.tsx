@@ -359,6 +359,33 @@ export function ClinicSectionPage() {
   const loading = carregado?.chave !== chave
   const Component = loading ? null : carregado?.Component ?? null
 
+  // `shell: false` na spec: a tela é um app próprio (ex.: Nymos Brain), sem a navegação da clínica
+  if (data.specParsed?.useShell === false) {
+    return (
+      <div className="flex h-[100dvh] flex-col bg-white dark:bg-slate-950">
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 dark:border-slate-800 px-4 py-2">
+          <div className="flex items-center gap-3 text-sm">
+            <Link to="/clinic" className="text-slate-500 dark:text-slate-400 hover:underline">
+              ← Sections
+            </Link>
+            <span className="text-slate-300 dark:text-slate-700">/</span>
+            <span className="font-semibold text-slate-900 dark:text-slate-50">{title}</span>
+          </div>
+          <span className="text-[11px] font-mono text-slate-400">App próprio · sem shell</span>
+        </div>
+        <div className="min-h-0 flex-1">
+          {loading ? (
+            <div className="p-8 text-slate-400 text-sm">Carregando...</div>
+          ) : Component ? (
+            <Component />
+          ) : (
+            <div className="p-8 text-slate-400 text-sm">Sem componente para esta section ainda.</div>
+          )}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <AppShell
       navigationGroups={NAV_POR_PERSONA[persona]}
