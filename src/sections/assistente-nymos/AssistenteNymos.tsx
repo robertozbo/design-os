@@ -6,7 +6,7 @@ import { AssistenteNymos as AssistenteNymosView } from './components/AssistenteN
 
 export default function AssistenteNymosPreview() {
   const props = data as unknown as AssistenteNymosProps
-  const demo = useAssistantDemo(props.currentSession, props.memories)
+  const demo = useAssistantDemo(props)
 
   return (
     <>
@@ -40,6 +40,11 @@ export default function AssistenteNymosPreview() {
               onCancelAction={demo.onCancelAction}
               recentSessions={props.recentSessions}
               memories={demo.memories}
+              standingTasks={demo.standingTasks}
+              approvals={demo.approvals}
+              plans={demo.plans}
+              activity={demo.activity}
+              onCancelTask={demo.onCancelTask}
               proactiveSuggestion={props.proactiveSuggestion}
               onInvoke={(mode) =>
                 console.log('[AssistenteNymos] invoke:', mode)

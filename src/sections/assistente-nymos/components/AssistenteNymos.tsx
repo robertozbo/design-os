@@ -4,6 +4,7 @@ import type {
 } from '@/../product/sections/assistente-nymos/types'
 import { useEffect, useState } from 'react'
 import { ActionConfirmCard } from './ActionConfirmCard'
+import { AgentDrawer } from './AgentDrawer'
 import { Avatar3D } from './Avatar3D'
 import { ControlBar } from './ControlBar'
 import { HistoryDrawer } from './HistoryDrawer'
@@ -20,6 +21,7 @@ import { VoiceWaveformOverlay } from './VoiceWaveformOverlay'
 /** Sub-pages of the assistant open as drawers instead of leaving the session */
 export const MEMORIES_ROUTE = '/assistente-nymos/memorias'
 export const HISTORY_ROUTE = '/assistente-nymos/historico'
+export const AGENT_ROUTE = '/assistente-nymos/agente'
 
 function findPanel(panels: HudPanelData[], id: string): HudPanelData | undefined {
   return panels.find((p) => p.id === id)
@@ -49,10 +51,17 @@ export function AssistenteNymos({
   onSelectSession,
   onExportSession,
   onDrillDown: onNavigate,
+  standingTasks,
+  approvals,
+  plans,
+  activity,
+  onOpenAgent,
+  onCancelTask,
 }: AssistenteNymosProps) {
   const [textMode, setTextMode] = useState(false)
   const hudPanels = litPanels(basePanels, currentSession.highlightedPanelIds)
-  const [drawer, setDrawer] = useState<'memories' | 'history' | null>(null)
+  const [drawer, setDrawer] = useState<'memories' | 'history' | 'agent' | null>(null)
+  const pendingApprovals = approvals.filter((a) => a.action.status === 'pending').length
 
   const openMemories = () => {
     onOpenMemories?.()
@@ -62,7 +71,12 @@ export function AssistenteNymos({
     onOpenHistory?.()
     setDrawer('history')
   }
+  const openAgent = () => {
+    onOpenAgent?.()
+    setDrawer('agent')
+  }
   const onDrillDown = (route: string) => {
+    if (route === AGENT_ROUTE) return openAgent()
     if (route === MEMORIES_ROUTE) return openMemories()
     if (route === HISTORY_ROUTE) return openHistory()
     onNavigate?.(route)
@@ -151,6 +165,14 @@ export function AssistenteNymos({
           </span>
         </div>
         <div className="flex items-center gap-3">
+          <button type="button" onClick={openAgent} className="inline-flex items-center hover:text-teal-300 transition-colors">
+            Agente
+            {pendingApprovals > 0 && (
+              <span className="ml-1.5 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-orange-400 text-slate-950 text-[9px] tracking-normal">
+                {pendingApprovals}
+              </span>
+            )}
+          </button>
           <button type="button" onClick={openMemories} className="hover:text-teal-300 transition-colors">
             Memória
           </button>
@@ -410,6 +432,19 @@ export function AssistenteNymos({
 
       {drawer === 'memories' && (
         <MemoryDrawer memories={memories} onForget={onForgetMemory} onClose={() => setDrawer(null)} />
+      )}
+      {drawer === 'agent' && (
+        <AgentDrawer
+          approvals={approvals}
+          standingTasks={standingTasks}
+          plans={plans}
+          activity={activity}
+          onConfirm={onConfirmAction}
+          onReject={onCancelAction}
+          onCancelTask={onCancelTask}
+          onOpenScreen={onNavigate}
+          onClose={() => setDrawer(null)}
+        />
       )}
       {drawer === 'history' && (
         <HistoryDrawer

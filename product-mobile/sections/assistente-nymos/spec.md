@@ -50,6 +50,14 @@ Top → bottom:
 - "Tchau Nymos" por voz.
 - Transição de saída inversa (mesh se dispersa + fade).
 
+### Agente (trabalho com a tela fechada)
+Referência: Muse, da Meta. O Nymos continua trabalhando depois que a conversa fecha e volta quando algo muda ou quando precisa de aprovação. Botão **AGENTE** no centro da faixa de cima, com contador âmbar de aprovações pendentes; também abre por "o que você está fazendo?". Painel com 4 abas:
+- **Aprovações**: escritas que uma tarefa alcançou (ex.: "confirmar presença na consulta", "registrar o peso que você disse no WhatsApp"). Cada uma diz por que está pedindo e de qual tarefa veio, e usa o mesmo cartão de confirmação — com "expira em 22h" no lugar da contagem de 2 min, e "nada acontece se você não responder".
+- **Tarefas**: vigias ("avisar se o LDL piorar"), retornos ("perguntar do sono amanhã 7h30") e sequências ("marcar consulta e lembrar 1 dia antes"), com gatilho, próxima execução, último evento e **Parar**. Criar tarefa ("me avisa se…") passa pela confirmação.
+- **Planos**: meta falada vira plano ("quero perder 3 kg até abril") — barra de progresso calculada dos dados registrados, marcos, ritmo semanal, próximo check-in, "No ritmo" / "Atrasado" e **Abrir Metas**. Criar plano passa pela confirmação.
+- **Atividade**: linha do tempo do que o Nymos fez e do que vai fazer (feito / vai fazer / expirou / cancelado), com canal (voz, texto, tarefa).
+Fora de propósito: compras, navegador próprio e negociar em nome do usuário.
+
 ### Memória
 - Toque em "MEMÓRIA" no canto superior-direito, ou pergunte "o que você sabe sobre mim?" (a resposta traz o chip **Abrir Memória**).
 - Abre como sheet: memórias agrupadas por categoria (Restrições, Metas, Horários, Rotina, Preferências, Contexto), cada uma com **Esquecer**. Rodapé: só o User vê; nada vai a profissionais sem consentimento.

@@ -9,8 +9,9 @@ import { MicIndicator } from '@/sections/assistente-nymos/components/MicIndicato
 import { ActionConfirmCard } from '@/sections/assistente-nymos/components/ActionConfirmCard'
 import { TextComposer } from '@/sections/assistente-nymos/components/TextComposer'
 import { MemoryDrawer } from '@/sections/assistente-nymos/components/MemoryDrawer'
+import { AgentDrawer } from '@/sections/assistente-nymos/components/AgentDrawer'
 import { HistoryDrawer } from '@/sections/assistente-nymos/components/HistoryDrawer'
-import { HISTORY_ROUTE, MEMORIES_ROUTE } from '@/sections/assistente-nymos/components/AssistenteNymos'
+import { AGENT_ROUTE, HISTORY_ROUTE, MEMORIES_ROUTE } from '@/sections/assistente-nymos/components/AssistenteNymos'
 import { litPanels } from '@/sections/assistente-nymos/components/panel-status'
 
 type SheetState = 'collapsed' | 'expanded'
@@ -33,6 +34,12 @@ export function AssistenteNymosMobile({
   onExportSession,
   recentSessions,
   memories,
+  standingTasks,
+  approvals,
+  plans,
+  activity,
+  onOpenAgent,
+  onCancelTask,
   onPushToTalkStart,
   onPushToTalkEnd,
   onConfirmAction,
@@ -46,7 +53,8 @@ export function AssistenteNymosMobile({
     [basePanels, currentSession.highlightedPanelIds],
   )
   const litLabels = hudPanels.filter((p) => p.status === 'active' && p.type !== 'identity').map((p) => p.label)
-  const [drawer, setDrawer] = useState<'memories' | 'history' | null>(null)
+  const [drawer, setDrawer] = useState<'memories' | 'history' | 'agent' | null>(null)
+  const pendingApprovals = approvals.filter((a) => a.action.status === 'pending').length
 
   const openMemories = () => {
     onOpenMemories?.()
@@ -56,7 +64,12 @@ export function AssistenteNymosMobile({
     onOpenHistory?.()
     setDrawer('history')
   }
+  const openAgent = () => {
+    onOpenAgent?.()
+    setDrawer('agent')
+  }
   const onDrillDown = (route: string) => {
+    if (route === AGENT_ROUTE) return openAgent()
     if (route === MEMORIES_ROUTE) return openMemories()
     if (route === HISTORY_ROUTE) return openHistory()
     onNavigate?.(route)
@@ -74,11 +87,6 @@ export function AssistenteNymosMobile({
     currentSession.pendingAction?.status === 'pending' && currentSession.avatarState !== 'listening'
   const avatarScale = isExpanded ? 'scale-[0.55]' : 'scale-100'
 
-  const formatTime = (iso: string) =>
-    new Date(iso).toLocaleTimeString('pt-BR', {
-      hour: '2-digit',
-      minute: '2-digit',
-    })
 
   // Show only the last 2 utterances on mobile for compactness
   const visibleUtterances = currentSession.utterances.slice(-2)
@@ -118,7 +126,14 @@ export function AssistenteNymosMobile({
           <span className="w-1.5 h-1.5 bg-teal-300 rounded-full animate-pulse" />
           <span>Histórico</span>
         </button>
-        <span className="text-teal-300/80 tabular-nums">{formatTime(currentSession.startedAt)}</span>
+        <button type="button" onClick={openAgent} className="inline-flex items-center text-teal-300/90 hover:text-teal-200 transition-colors">
+          Agente
+          {pendingApprovals > 0 && (
+            <span className="ml-1.5 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-orange-400 text-slate-950 text-[9px] tracking-normal">
+              {pendingApprovals}
+            </span>
+          )}
+        </button>
         <button
           type="button"
           onClick={openMemories}
@@ -462,6 +477,20 @@ export function AssistenteNymosMobile({
       </div>
       {drawer === 'memories' && (
         <MemoryDrawer layout="sheet" memories={memories} onForget={onForgetMemory} onClose={() => setDrawer(null)} />
+      )}
+      {drawer === 'agent' && (
+        <AgentDrawer
+          layout="sheet"
+          approvals={approvals}
+          standingTasks={standingTasks}
+          plans={plans}
+          activity={activity}
+          onConfirm={onConfirmAction}
+          onReject={onCancelAction}
+          onCancelTask={onCancelTask}
+          onOpenScreen={onNavigate}
+          onClose={() => setDrawer(null)}
+        />
       )}
       {drawer === 'history' && (
         <HistoryDrawer

@@ -390,5 +390,225 @@
     }
   ],
 
-  "proactiveSuggestion": null
+  "proactiveSuggestion": null,
+
+
+  "standingTasks": [
+    {
+      "id": "st-001",
+      "kind": "watch",
+      "title": "Avisar se o LDL piorar",
+      "trigger": "quando chegar um exame novo",
+      "nextRunLabel": null,
+      "lastEvent": "Exame de 12/05 conferido: LDL 142, acima do anterior",
+      "status": "active",
+      "createdAt": "2026-05-12T10:02:00Z"
+    },
+    {
+      "id": "st-002",
+      "kind": "watch",
+      "title": "Lembrar de registrar peso",
+      "trigger": "3 dias sem registro de peso",
+      "nextRunLabel": null,
+      "lastEvent": "Disparou em 29/05",
+      "status": "active",
+      "createdAt": "2026-05-20T08:15:00Z"
+    },
+    {
+      "id": "st-003",
+      "kind": "follow-up",
+      "title": "Perguntar como foi o sono",
+      "trigger": "amanhã às 7h30",
+      "nextRunLabel": "amanhã · 07:30",
+      "lastEvent": null,
+      "status": "active",
+      "createdAt": "2026-05-30T13:40:00Z"
+    },
+    {
+      "id": "st-004",
+      "kind": "multi-step",
+      "title": "Consulta com a Dra. Marina",
+      "trigger": "agendar e lembrar 1 dia antes",
+      "nextRunLabel": "11/06 · 09:00",
+      "lastEvent": "Horário reservado: 12/06 às 10h",
+      "status": "active",
+      "createdAt": "2026-05-28T18:20:00Z"
+    }
+  ],
+  "approvals": [
+    {
+      "fromTaskId": "st-004",
+      "reason": "A clínica pediu confirmação de presença para amanhã.",
+      "createdAt": "2026-05-30T11:00:00Z",
+      "action": {
+        "token": "pa_inbox_01",
+        "capabilityId": "appointments.confirm-attendance",
+        "kind": "external",
+        "title": "Confirmar presença na consulta",
+        "readBack": "Vou confirmar sua presença na consulta com a Dra. Marina, 12/06 às 10h.",
+        "fields": [
+          {
+            "label": "Com",
+            "value": "Dra. Marina · Psicologia"
+          },
+          {
+            "label": "Quando",
+            "value": "12/06 · 10:00"
+          },
+          {
+            "label": "Avisa",
+            "value": "Clínica (WhatsApp)"
+          }
+        ],
+        "ttlSeconds": 86400,
+        "expiresLabel": "em 22h",
+        "status": "pending",
+        "openScreen": {
+          "route": "/appointments",
+          "label": "Consultas"
+        }
+      }
+    },
+    {
+      "fromTaskId": "st-002",
+      "reason": "Você disse 78,4 kg ontem à noite pelo WhatsApp, mas não confirmou.",
+      "createdAt": "2026-05-29T21:10:00Z",
+      "action": {
+        "token": "pa_inbox_02",
+        "capabilityId": "metrics.log-weight",
+        "kind": "write",
+        "title": "Registrar peso de ontem",
+        "readBack": "Vou registrar 78,4 kg em 29/05 às 21h.",
+        "fields": [
+          {
+            "label": "Peso",
+            "value": "78,4 kg"
+          },
+          {
+            "label": "Quando",
+            "value": "29/05 · 21:00"
+          },
+          {
+            "label": "Onde fica",
+            "value": "Composição corporal"
+          }
+        ],
+        "ttlSeconds": 86400,
+        "expiresLabel": "em 6h",
+        "status": "pending",
+        "openScreen": {
+          "route": "/body-composition",
+          "label": "Composição corporal"
+        }
+      }
+    }
+  ],
+  "plans": [
+    {
+      "id": "plan-001",
+      "title": "Perder 4 kg até março",
+      "unit": "kg",
+      "startValue": 80.2,
+      "currentValue": 78.5,
+      "targetValue": 76.2,
+      "deadlineLabel": "31/03",
+      "weeklyTarget": "−0,3 kg por semana",
+      "nextCheckInLabel": "segunda · 08:00",
+      "status": "on-track",
+      "milestones": [
+        {
+          "label": "79 kg",
+          "done": true
+        },
+        {
+          "label": "78 kg",
+          "done": false
+        },
+        {
+          "label": "77 kg",
+          "done": false
+        },
+        {
+          "label": "76,2 kg",
+          "done": false
+        }
+      ],
+      "openScreen": {
+        "route": "/goals",
+        "label": "Metas"
+      }
+    },
+    {
+      "id": "plan-002",
+      "title": "Dormir 7 h por noite",
+      "unit": "h",
+      "startValue": 5.8,
+      "currentValue": 6.2,
+      "targetValue": 7,
+      "deadlineLabel": "30/06",
+      "weeklyTarget": "+10 min por semana",
+      "nextCheckInLabel": "amanhã · 07:30",
+      "status": "behind",
+      "milestones": [
+        {
+          "label": "6 h",
+          "done": true
+        },
+        {
+          "label": "6,5 h",
+          "done": false
+        },
+        {
+          "label": "7 h",
+          "done": false
+        }
+      ],
+      "openScreen": {
+        "route": "/metrics/sleep",
+        "label": "Sono"
+      }
+    }
+  ],
+  "activity": [
+    {
+      "id": "act-005",
+      "kind": "planned",
+      "whenLabel": "amanhã · 07:30",
+      "text": "Perguntar como foi o sono (plano Dormir 7 h)",
+      "channel": "tarefa",
+      "capabilityId": null
+    },
+    {
+      "id": "act-004",
+      "kind": "planned",
+      "whenLabel": "11/06 · 09:00",
+      "text": "Lembrar da consulta com a Dra. Marina",
+      "channel": "tarefa",
+      "capabilityId": "notifications.send"
+    },
+    {
+      "id": "act-003",
+      "kind": "done",
+      "whenLabel": "hoje · 13:45",
+      "text": "Consultou média de sono dos últimos 7 dias",
+      "channel": "voz",
+      "capabilityId": "metrics.sleep-summary"
+    },
+    {
+      "id": "act-002",
+      "kind": "done",
+      "whenLabel": "28/05 · 18:21",
+      "text": "Reservou consulta com a Dra. Marina em 12/06 às 10h",
+      "channel": "texto",
+      "capabilityId": "appointments.book"
+    },
+    {
+      "id": "act-001",
+      "kind": "expired",
+      "whenLabel": "27/05 · 09:12",
+      "text": "Registro de refeição expirou sem confirmação — nada foi salvo",
+      "channel": "voz",
+      "capabilityId": "nutrition.log-meal"
+    }
+  ]
 }
