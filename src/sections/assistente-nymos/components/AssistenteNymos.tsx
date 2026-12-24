@@ -181,7 +181,7 @@ export function AssistenteNymos({
           {/* Left column — panels */}
           <div className="flex md:flex-col gap-3 md:gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none -mx-3 px-3 md:mx-0 md:px-0 order-2 md:order-1">
             {bioDiagnostic && (
-              <div className="shrink-0 snap-start md:w-full">
+              <div data-hud-slot="1" className="shrink-0 snap-start md:w-full">
                 <HudPanel
                   label={bioDiagnostic.label}
                   status={bioDiagnostic.status}
@@ -191,7 +191,7 @@ export function AssistenteNymos({
               </div>
             )}
             {sleep && (
-              <div className="shrink-0 snap-start md:w-full">
+              <div data-hud-slot="2" className="shrink-0 snap-start md:w-full">
                 <HudPanel
                   label={sleep.label}
                   status={sleep.status}
@@ -204,7 +204,7 @@ export function AssistenteNymos({
               </div>
             )}
             {weight && (
-              <div className="shrink-0 snap-start md:w-full">
+              <div data-hud-slot="3" className="shrink-0 snap-start md:w-full">
                 <HudPanel
                   label={weight.label}
                   status={weight.status}
@@ -217,7 +217,7 @@ export function AssistenteNymos({
               </div>
             )}
             {biomarkers && (
-              <div className="shrink-0 snap-start md:w-full">
+              <div data-hud-slot="4" className="shrink-0 snap-start md:w-full">
                 <HudPanel
                   label={biomarkers.label}
                   status={biomarkers.status}
@@ -302,28 +302,28 @@ export function AssistenteNymos({
           {/* Right column — panels */}
           <div className="flex md:flex-col gap-3 md:gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none -mx-3 px-3 md:mx-0 md:px-0 order-3">
             {profile && (
-              <div className="shrink-0 snap-start md:w-full">
+              <div data-hud-slot="1" className="shrink-0 snap-start md:w-full">
                 <HudPanel label={profile.label} status={profile.status} align="right">
                   <HudPanelContent panel={profile} />
                 </HudPanel>
               </div>
             )}
             {heartRate && (
-              <div className="shrink-0 snap-start md:w-full">
+              <div data-hud-slot="2" className="shrink-0 snap-start md:w-full">
                 <HudPanel label={heartRate.label} status={heartRate.status} align="right">
                   <HudPanelContent panel={heartRate} />
                 </HudPanel>
               </div>
             )}
             {bodyTemp && (
-              <div className="shrink-0 snap-start md:w-full">
+              <div data-hud-slot="3" className="shrink-0 snap-start md:w-full">
                 <HudPanel label={bodyTemp.label} status={bodyTemp.status} align="right">
                   <HudPanelContent panel={bodyTemp} />
                 </HudPanel>
               </div>
             )}
             {oxygenation && (
-              <div className="shrink-0 snap-start md:w-full">
+              <div data-hud-slot="4" className="shrink-0 snap-start md:w-full">
                 <HudPanel label={oxygenation.label} status={oxygenation.status} align="right">
                   <HudPanelContent panel={oxygenation} />
                 </HudPanel>

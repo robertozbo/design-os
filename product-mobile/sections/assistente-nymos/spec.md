@@ -7,7 +7,7 @@ Versão mobile (PWA / app nativo) da experiência fullscreen de conversa com o A
 
 ### Invocação
 - **FAB persistente** com mini-mesh + scanner ativo no canto inferior-direito do shell mobile do Nymos (ao lado do tab bar, levitando 12px acima).
-- Toque no FAB → **transição alien reveal** (mesmo efeito da web: partículas convergindo, mesh se montando) e a tela do assistente cobre 100% do app.
+- Toque no FAB → **transição alien reveal** (mesmo efeito da web: partículas convergindo, mesh se montando) e a tela do assistente cobre 100% do app. Na prévia, a tela começa fechada: o app por trás + FAB; o flash parte do FAB. Fechar (X) toca o efeito ao contrário e volta para o app.
 - **Sem wake-word**: o microfone só abre com o botão pressionado (push-to-talk). Mãos-livres é fase posterior.
 - Gestualidade adicional mobile: **shake-to-invoke** (opt-in nas configurações) — chacoalhar o aparelho 2x abre o assistente.
 
