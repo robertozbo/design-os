@@ -1,7 +1,8 @@
 // =============================================================================
 // Nymos Brain — UI data shapes
-// Muse-like conversational app: the user asks (typing or by voice) and Brain
-// runs the command on Nymos, answering with a short line plus a result card.
+// Muse-like mobile app: the user asks (typing or by voice) and Nymos, the
+// assistant character, runs the command, answering with a short line plus a
+// result card.
 // =============================================================================
 
 export type Tom = 'bom' | 'atencao' | 'neutro'
@@ -46,7 +47,7 @@ export type Cartao =
       titulo: string
       campos: { rotulo: string; valor: string }[]
       status: 'pendente' | 'feita' | 'cancelada'
-      /** What Brain says once confirmed */
+      /** What Nymos says once confirmed */
       feito: string
     }
 
@@ -55,7 +56,7 @@ export interface Mensagem {
   autor: 'usuario' | 'brain'
   texto: string
   cartao?: Cartao
-  /** Brain only — where it looked, e.g. "Apple Health" */
+  /** Nymos only — where it looked, e.g. "Apple Health" */
   fonte?: string
   /** Said by voice (shown with a small mic) */
   porVoz?: boolean
@@ -89,10 +90,12 @@ export interface NymosBrainProps {
   sugestoes: string[]
   mensagens: Mensagem[]
   modo: Modo
-  /** Brain is running the command */
+  /** Nymos is running the command */
   pensando: boolean
   /** Voice mode: microphone open */
   ouvindo: boolean
+  /** Nymos is speaking the answer (avatar moves its mouth) */
+  falando: boolean
   /** Voice mode: live captions on */
   legendas: boolean
   onEnviar?: (texto: string, porVoz?: boolean) => void

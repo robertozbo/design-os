@@ -1,6 +1,6 @@
 {
   "usuario": { "nome": "Helena", "iniciais": "HA" },
-  "saudacao": "Oi, Helena. É só pedir.",
+  "saudacao": "Oi, Helena.\nO que eu faço por você?",
   "sugestoes": [
     "Mostre minhas medidas de frequência cardíaca",
     "Mostre as vendas da clínica em dezembro",
