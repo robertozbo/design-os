@@ -1,327 +1,211 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, Bot, Menu, Mic, PanelRight, Plus } from 'lucide-react'
-import type { NymosBrainProps } from '@/../product-clinic/sections/nymos-brain/types'
-import { AgentPanel } from './AgentPanel'
-import { BlockView, KpiRow } from './Blocks'
+import { ArrowUp, Captions, Mic, MicOff, PhoneOff, Plus } from 'lucide-react'
+import type { Mensagem, NymosBrainProps } from '@/../product-clinic/sections/nymos-brain/types'
+import { CartaoView } from './Blocks'
 
-/** Brain's mark: a soft teal→violet orb. Pulses while thinking or listening. */
-function Orb({ size = 28, vivo = false }: { size?: number; vivo?: boolean }) {
+/** Brain's face: a soft teal→violet orb that breathes while listening or thinking. */
+function Orb({ size, vivo = false }: { size: number; vivo?: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={`relative inline-block shrink-0 rounded-full bg-gradient-to-br from-teal-400 via-teal-500 to-violet-500 ${vivo ? 'animate-pulse' : ''}`}
-      style={{ width: size, height: size, boxShadow: '0 0 0 1px rgba(255,255,255,.25) inset, 0 4px 16px -4px rgba(20,184,166,.55)' }}
+      className={`relative inline-block shrink-0 rounded-full bg-gradient-to-br from-teal-300 via-teal-500 to-violet-500 transition-transform duration-500 ${
+        vivo ? 'animate-pulse' : ''
+      }`}
+      style={{ width: size, height: size, boxShadow: `0 ${size / 6}px ${size / 2}px -${size / 6}px rgba(20,184,166,.55)` }}
     >
-      <span className="absolute inset-[22%] rounded-full bg-white/30 blur-[2px]" />
+      <span className="absolute left-[22%] top-[18%] h-[30%] w-[30%] rounded-full bg-white/45 blur-[3px]" />
     </span>
   )
 }
 
+function Pensando() {
+  return (
+    <div className="flex w-fit items-center gap-1.5 rounded-full bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-900 dark:ring-slate-800">
+      {[0, 150, 300].map((d) => (
+        <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-slate-400" style={{ animationDelay: `${d}ms` }} />
+      ))}
+    </div>
+  )
+}
+
+function Bolha({ m, onConfirmar, onCancelar }: { m: Mensagem; onConfirmar?: (id: string) => void; onCancelar?: (id: string) => void }) {
+  if (m.autor === 'usuario')
+    return (
+      <div className="flex justify-end">
+        <p className="max-w-[80%] rounded-3xl rounded-br-lg bg-teal-100 px-4 py-2.5 text-[15px] text-slate-900 dark:bg-teal-900/60 dark:text-teal-50">
+          {m.porVoz && <Mic className="mr-1.5 inline h-3.5 w-3.5 -translate-y-px text-teal-700 dark:text-teal-300" />}
+          {m.texto}
+        </p>
+      </div>
+    )
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <p className="max-w-[88%] rounded-3xl rounded-bl-lg bg-white px-4 py-2.5 text-[15px] text-slate-800 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-900 dark:text-slate-100 dark:ring-slate-800">
+        {m.texto}
+      </p>
+      {m.cartao && <CartaoView cartao={m.cartao} onConfirmar={() => onConfirmar?.(m.id)} onCancelar={() => onCancelar?.(m.id)} />}
+      {m.fonte && <p className="pl-2 text-[11px] text-slate-400">Consultou {m.fonte}</p>}
+    </div>
+  )
+}
+
 export function BrainApp({
-  perfil,
-  personas,
-  conversaAtiva,
+  usuario,
+  saudacao,
+  sugestoes,
+  mensagens,
+  modo,
   pensando,
   ouvindo,
-  onTrocarPersona,
-  onNovaConversa,
-  onAbrirConversa,
+  legendas,
   onEnviar,
-  onSegurarMic,
-  onSoltarMic,
+  onAbrirVoz,
+  onFecharVoz,
+  onAlternarMic,
+  onAlternarLegendas,
   onConfirmar,
   onCancelar,
-  onAbrirTela,
-  onPararTarefa,
+  onAnexar,
 }: NymosBrainProps) {
   const [texto, setTexto] = useState('')
-  const [agenteAberto, setAgenteAberto] = useState(false)
-  const [menuAberto, setMenuAberto] = useState(false)
   const fimRef = useRef<HTMLDivElement>(null)
-  const pendentes = perfil.agente.aprovacoes.filter((a) => a.acao.status === 'pendente').length
-  const mensagens = conversaAtiva?.mensagens ?? []
 
   useEffect(() => {
     fimRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [mensagens.length, pensando])
 
-  const enviar = (t: string) => {
-    const v = t.trim()
+  const enviar = () => {
+    const v = texto.trim()
     if (!v || pensando) return
     onEnviar?.(v)
     setTexto('')
   }
 
-  const sidebar = (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2.5 px-4 pt-5 pb-4">
-        <Orb size={26} />
-        <span className="text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">Nymos Brain</span>
-      </div>
-      <div className="px-3">
-        <button
-          type="button"
-          onClick={() => {
-            onNovaConversa?.()
-            setMenuAberto(false)
-          }}
-          className="flex w-full items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-          Nova conversa
-        </button>
-      </div>
-      <nav className="mt-4 flex-1 overflow-y-auto px-3" aria-label="Conversas">
-        <p className="px-2 pb-1.5 text-xs font-medium text-slate-400">Conversas</p>
-        <ul className="space-y-0.5">
-          {perfil.conversas.map((c) => (
-            <li key={c.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  onAbrirConversa?.(c.id)
-                  setMenuAberto(false)
-                }}
-                className={`w-full rounded-lg px-2.5 py-2 text-left transition-colors ${
-                  conversaAtiva?.id === c.id
-                    ? 'bg-slate-200/70 dark:bg-slate-800'
-                    : 'hover:bg-slate-100 dark:hover:bg-slate-900'
-                }`}
-              >
-                <p className="truncate text-sm text-slate-800 dark:text-slate-100">{c.titulo}</p>
-                <p className="text-xs text-slate-400">{c.quando}</p>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div className="border-t border-slate-200 dark:border-slate-800 p-3 space-y-3">
-        <div>
-          <p className="px-1 pb-1.5 text-[11px] font-medium uppercase tracking-wide text-slate-400">Protótipo · ver como</p>
-          <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 dark:bg-slate-900 p-1">
-            {personas.map((p) => (
-              <button
-                key={p.persona}
-                type="button"
-                onClick={() => onTrocarPersona?.(p.persona)}
-                className={`rounded-lg px-1 py-1.5 text-xs font-medium transition-colors ${
-                  perfil.persona === p.persona
-                    ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
-                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-                }`}
-              >
-                {p.papel}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="flex items-center gap-2.5 px-1">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-100 text-xs font-semibold text-teal-800 dark:bg-teal-500/20 dark:text-teal-200">
-            {perfil.iniciais}
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-50">{perfil.nome}</p>
-            <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-              {perfil.papel} · {perfil.organizacao}
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
+  const ultimaFala = [...mensagens].reverse().find((m) => m.autor === 'usuario')
+  const ultimaResposta = [...mensagens].reverse().find((m) => m.autor === 'brain')
 
   return (
-    <div className="flex h-full min-h-[560px] w-full overflow-hidden bg-slate-50 dark:bg-slate-950 font-sans">
-      {/* Sidebar */}
-      <aside className="hidden md:block w-64 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">{sidebar}</aside>
-      {menuAberto && (
-        <div className="fixed inset-0 z-40 md:hidden">
-          <button type="button" aria-label="Fechar menu" className="absolute inset-0 bg-black/40" onClick={() => setMenuAberto(false)} />
-          <aside className="relative h-full w-72 bg-slate-50 dark:bg-slate-950 shadow-xl">{sidebar}</aside>
-        </div>
-      )}
-
-      {/* Conversation */}
-      <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-2 border-b border-slate-200/70 dark:border-slate-800 bg-white/70 dark:bg-slate-950/70 backdrop-blur px-3 sm:px-5 py-2.5">
-          <button type="button" onClick={() => setMenuAberto(true)} aria-label="Abrir menu" className="md:hidden rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
-            <Menu className="w-5 h-5" />
-          </button>
-          <p className="flex-1 truncate text-sm font-medium text-slate-800 dark:text-slate-100">{conversaAtiva?.titulo ?? 'Nova conversa'}</p>
-          <button
-            type="button"
-            onClick={() => setAgenteAberto((v) => !v)}
-            aria-pressed={agenteAberto}
-            className={`inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm transition-colors ${
-              agenteAberto
-                ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
-                : 'border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900'
-            }`}
-          >
-            <PanelRight className="w-4 h-4" />
-            Agente
-            {pendentes > 0 && (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[11px] font-semibold text-white">{pendentes}</span>
-            )}
-          </button>
+    <div className="flex h-full justify-center bg-slate-100 dark:bg-slate-950">
+      <div className="relative flex h-full w-full max-w-md flex-col overflow-hidden bg-slate-50 dark:bg-slate-950 sm:border-x sm:border-slate-200 dark:sm:border-slate-800">
+        {/* Header — Brain's face, like Muse */}
+        <header className="flex shrink-0 flex-col items-center gap-1 pb-3 pt-5">
+          <Orb size={44} vivo={pensando} />
+          <span className="rounded-full bg-white px-3 py-0.5 text-sm font-semibold text-slate-900 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-900 dark:text-slate-50 dark:ring-slate-800">
+            Brain
+          </span>
         </header>
 
-        <div className="flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-3xl px-4 sm:px-6 py-6 sm:py-10">
-            {mensagens.length === 0 ? (
-              <div className="pt-4 sm:pt-10">
-                <Orb size={44} />
-                <h1 className="mt-5 text-2xl sm:text-[28px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">{perfil.saudacao}</h1>
-                <p className="mt-6 mb-2.5 text-sm font-medium text-slate-500 dark:text-slate-400">{perfil.resumoTitulo}</p>
-                <KpiRow itens={perfil.resumo} />
-                {pendentes > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setAgenteAberto(true)}
-                    className="mt-3 flex w-full items-center gap-3 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/5 px-4 py-3 text-left text-sm text-amber-900 dark:text-amber-200 hover:bg-amber-50 transition-colors"
-                  >
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500 text-xs font-semibold text-white">{pendentes}</span>
-                    {pendentes === 1 ? 'pedido esperando sua aprovação' : 'pedidos esperando sua aprovação'} — ver no Agente
-                  </button>
-                )}
-              </div>
-            ) : (
-              <ul className="space-y-6">
-                {mensagens.map((m) =>
-                  m.autor === 'usuario' ? (
-                    <li key={m.id} className="flex justify-end">
-                      <div className="max-w-[85%] rounded-2xl rounded-br-md bg-teal-600 px-4 py-2.5 text-[15px] text-white">
-                        {m.blocos.map((b, i) => (b.tipo === 'texto' ? <p key={i}>{b.texto}</p> : null))}
-                      </div>
-                    </li>
-                  ) : (
-                    <li key={m.id} className="flex gap-3">
-                      <Orb size={26} />
-                      <div className="min-w-0 flex-1 space-y-3">
-                        {m.fontes.length > 0 && (
-                          <p className="text-xs text-slate-400">Consultou: {m.fontes.join(' · ')}</p>
-                        )}
-                        {m.blocos.map((b, i) => (
-                          <BlockView key={i} bloco={b} onConfirmar={onConfirmar} onCancelar={onCancelar} onAbrirTela={onAbrirTela} />
-                        ))}
-                      </div>
-                    </li>
-                  ),
-                )}
-              </ul>
-            )}
-            {pensando && (
-              <div className="mt-6 flex items-center gap-3">
-                <Orb size={26} vivo />
-                <span className="text-sm text-slate-500 dark:text-slate-400">Consultando o Nymos…</span>
-              </div>
-            )}
-            <div ref={fimRef} />
-          </div>
-        </div>
-
-        {/* Composer */}
-        <div className="border-t border-slate-200/70 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 sm:px-6 pt-3 pb-[max(env(safe-area-inset-bottom),12px)]">
-          <div className="mx-auto max-w-3xl">
-            {mensagens.length === 0 && (
-              <div className="mb-2.5 flex gap-2 overflow-x-auto pb-1">
-                {perfil.sugestoes.map((s) => (
+        {/* Conversation */}
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+          {mensagens.length === 0 ? (
+            <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
+              <p className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{saudacao}</p>
+              <div className="flex w-full flex-col gap-2">
+                {sugestoes.map((s) => (
                   <button
                     key={s}
-                    type="button"
-                    onClick={() => enviar(s)}
-                    className="shrink-0 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-sm text-slate-700 dark:text-slate-200 hover:border-teal-400 transition-colors"
+                    onClick={() => onEnviar?.(s)}
+                    className="rounded-2xl bg-white px-4 py-3 text-left text-sm text-slate-700 shadow-sm ring-1 ring-slate-200/70 hover:ring-teal-400 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-800"
                   >
                     {s}
                   </button>
                 ))}
               </div>
-            )}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                enviar(texto)
-              }}
-              className={`flex items-end gap-2 rounded-2xl border bg-white dark:bg-slate-900 p-2 shadow-sm transition-colors ${
-                ouvindo ? 'border-teal-400 ring-4 ring-teal-500/10' : 'border-slate-200 dark:border-slate-800'
-              }`}
-            >
-              {ouvindo ? (
-                <div className="flex flex-1 items-center gap-3 px-2 py-2">
-                  <span className="flex items-end gap-0.5 h-5" aria-hidden="true">
-                    {[0, 1, 2, 3, 4].map((i) => (
-                      <span key={i} className="w-1 rounded-full bg-teal-500 animate-pulse" style={{ height: `${40 + ((i * 37) % 60)}%`, animationDelay: `${i * 120}ms` }} />
-                    ))}
-                  </span>
-                  <span className="text-sm text-teal-700 dark:text-teal-300">Ouvindo… solte para enviar</span>
-                </div>
-              ) : (
-                <textarea
-                  value={texto}
-                  onChange={(e) => setTexto(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault()
-                      enviar(texto)
-                    }
-                  }}
-                  rows={1}
-                  placeholder="Peça qualquer coisa ao Brain"
-                  aria-label="Mensagem para o Brain"
-                  className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-[15px] text-slate-900 dark:text-slate-50 placeholder:text-slate-400 outline-none"
-                />
-              )}
-              <button
-                type="button"
-                aria-label="Segure para falar"
-                title="Segure para falar"
-                onPointerDown={(e) => {
-                  e.currentTarget.setPointerCapture(e.pointerId)
-                  onSegurarMic?.()
-                }}
-                onPointerUp={() => ouvindo && onSoltarMic?.()}
-                onPointerCancel={() => ouvindo && onSoltarMic?.()}
-                onContextMenu={(e) => e.preventDefault()}
-                disabled={pensando}
-                className={`flex h-10 w-10 shrink-0 touch-none items-center justify-center rounded-xl transition-colors ${
-                  ouvindo ? 'bg-teal-600 text-white scale-105' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'
-                }`}
-              >
-                <Mic className="w-5 h-5" />
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4 pt-2">
+              {mensagens.map((m) => (
+                <Bolha key={m.id} m={m} onConfirmar={onConfirmar} onCancelar={onCancelar} />
+              ))}
+              {pensando && <Pensando />}
+              <div ref={fimRef} />
+            </div>
+          )}
+        </div>
+
+        {/* Composer */}
+        <div className="shrink-0 px-3 pb-4">
+          <div className="flex items-center gap-1 rounded-full bg-white py-1.5 pl-2 pr-1.5 shadow-[0_8px_30px_-12px_rgba(15,23,42,0.25)] ring-1 ring-slate-200/70 dark:bg-slate-900 dark:ring-slate-800">
+            <button onClick={onAnexar} aria-label="Anexar" className="rounded-full p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
+              <Plus className="h-5 w-5" />
+            </button>
+            <input
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && enviar()}
+              placeholder={`Peça ao Brain, ${usuario.nome}`}
+              className="min-w-0 flex-1 bg-transparent px-1 text-[15px] text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-50"
+            />
+            {texto.trim() ? (
+              <button onClick={enviar} aria-label="Enviar" className="rounded-full bg-teal-600 p-2.5 text-white hover:bg-teal-700">
+                <ArrowUp className="h-5 w-5" />
               </button>
-              {!ouvindo && (
-                <button
-                  type="submit"
-                  aria-label="Enviar"
-                  disabled={!texto.trim() || pensando}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-white hover:bg-teal-700 disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-slate-800 transition-colors"
-                >
-                  <ArrowUp className="w-5 h-5" />
-                </button>
-              )}
-            </form>
-            <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
-              <Bot className="w-3 h-3" />
-              O Brain só salva ou envia algo depois do seu ok.
-            </p>
+            ) : (
+              <button onClick={onAbrirVoz} aria-label="Falar com o Brain" className="rounded-full bg-teal-600 p-2.5 text-white hover:bg-teal-700">
+                <Mic className="h-5 w-5" />
+              </button>
+            )}
           </div>
         </div>
-      </main>
 
-      {/* Agent */}
-      {agenteAberto && (
-        <>
-          <div className="hidden lg:block w-[380px] shrink-0">
-            <AgentPanel agente={perfil.agente} onFechar={() => setAgenteAberto(false)} onConfirmar={onConfirmar} onCancelar={onCancelar} onAbrirTela={onAbrirTela} onPararTarefa={onPararTarefa} />
-          </div>
-          <div className="fixed inset-0 z-40 lg:hidden">
-            <button type="button" aria-label="Fechar Agente" className="absolute inset-0 bg-black/40" onClick={() => setAgenteAberto(false)} />
-            <div className="absolute inset-y-0 right-0 w-full max-w-sm shadow-xl">
-              <AgentPanel agente={perfil.agente} onFechar={() => setAgenteAberto(false)} onConfirmar={onConfirmar} onCancelar={onCancelar} onAbrirTela={onAbrirTela} onPararTarefa={onPararTarefa} />
+        {/* Voice mode — a call with Brain */}
+        {modo === 'voz' && (
+          <div className="absolute inset-0 z-20 flex flex-col bg-gradient-to-b from-teal-50 via-white to-violet-50 dark:from-slate-900 dark:via-slate-950 dark:to-violet-950/40">
+            <div className="absolute right-4 top-4 flex flex-col gap-1 rounded-full bg-white p-1.5 shadow-md ring-1 ring-slate-200/70 dark:bg-slate-900 dark:ring-slate-800">
+              <button onClick={onFecharVoz} aria-label="Encerrar" className="rounded-full p-2.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">
+                <PhoneOff className="h-5 w-5" />
+              </button>
+              <button
+                onClick={onAlternarMic}
+                aria-label={ouvindo ? 'Parar de ouvir' : 'Falar'}
+                className={`rounded-full p-2.5 ${ouvindo ? 'bg-teal-600 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'}`}
+              >
+                {ouvindo ? <Mic className="h-5 w-5" /> : <MicOff className="h-5 w-5" />}
+              </button>
+              <button
+                onClick={onAlternarLegendas}
+                aria-label="Legendas"
+                className={`rounded-full p-2.5 ${legendas ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'}`}
+              >
+                <Captions className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="flex flex-1 flex-col items-center justify-center gap-5 px-6">
+              <div className={`transition-transform duration-700 ${ouvindo ? 'scale-110' : pensando ? 'scale-95' : 'scale-100'}`}>
+                <Orb size={168} vivo={ouvindo || pensando} />
+              </div>
+              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                {ouvindo ? 'Ouvindo…' : pensando ? 'Fazendo…' : 'Toque no microfone e fale'}
+              </p>
+            </div>
+
+            <div className="flex max-h-[52%] flex-col gap-3 overflow-y-auto px-4 pb-6">
+              {legendas && ultimaFala?.porVoz && (
+                <p className="self-end rounded-3xl rounded-br-lg bg-teal-100 px-4 py-2.5 text-[15px] text-slate-900 dark:bg-teal-900/60 dark:text-teal-50">
+                  {ultimaFala.texto}
+                </p>
+              )}
+              {!pensando && ultimaResposta && ultimaFala?.porVoz && (
+                <>
+                  {legendas && (
+                    <p className="rounded-3xl rounded-bl-lg bg-white px-4 py-2.5 text-[15px] text-slate-800 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-900 dark:text-slate-100 dark:ring-slate-800">
+                      {ultimaResposta.texto}
+                    </p>
+                  )}
+                  {ultimaResposta.cartao && (
+                    <CartaoView
+                      cartao={ultimaResposta.cartao}
+                      onConfirmar={() => onConfirmar?.(ultimaResposta.id)}
+                      onCancelar={() => onCancelar?.(ultimaResposta.id)}
+                    />
+                  )}
+                </>
+              )}
             </div>
           </div>
-        </>
-      )}
+        )}
+      </div>
     </div>
   )
 }

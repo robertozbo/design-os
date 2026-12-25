@@ -1,226 +1,185 @@
-import { useEffect, useState } from 'react'
-import { ArrowUpRight, Check, Clock, Repeat, ShieldCheck, X } from 'lucide-react'
-import type { AcaoPendente, Bloco, Kpi, PlanoResumo } from '@/../product-clinic/sections/nymos-brain/types'
+import { Check, X } from 'lucide-react'
+import type { Cartao, Destaque, Ponto, Tom } from '@/../product-clinic/sections/nymos-brain/types'
 
-const TOM: Record<Kpi['tom'], string> = {
-  bom: 'text-emerald-600 dark:text-emerald-400',
-  atencao: 'text-amber-600 dark:text-amber-400',
-  neutro: 'text-slate-500 dark:text-slate-400',
+const tomTexto: Record<Tom, string> = {
+  bom: 'text-teal-700 dark:text-teal-300',
+  atencao: 'text-amber-700 dark:text-amber-300',
+  neutro: 'text-slate-900 dark:text-slate-50',
 }
 
-export function KpiRow({ itens }: { itens: Kpi[] }) {
+const tomPonto: Record<Tom, string> = {
+  bom: 'bg-teal-500',
+  atencao: 'bg-amber-500',
+  neutro: 'bg-slate-300 dark:bg-slate-600',
+}
+
+function fmt(v: number, prefixo = '') {
+  if (prefixo === 'R$') return v >= 1000 ? `R$ ${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil` : `R$ ${v}`
+  return v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
+}
+
+function Cabecalho({ titulo, subtitulo }: { titulo: string; subtitulo: string }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-      {itens.map((k) => (
-        <div key={k.label} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-3">
-          <p className="text-xs text-slate-500 dark:text-slate-400">{k.label}</p>
-          <p className="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{k.valor}</p>
-          {k.detalhe && <p className={`mt-0.5 text-xs ${TOM[k.tom]}`}>{k.detalhe}</p>}
+    <div className="mb-3">
+      <p className="text-[15px] font-semibold text-slate-900 dark:text-slate-50">{titulo}</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400">{subtitulo}</p>
+    </div>
+  )
+}
+
+function Destaques({ itens }: { itens: Destaque[] }) {
+  return (
+    <div className="mt-3 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+      {itens.map((d) => (
+        <div key={d.label}>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">{d.label}</p>
+          <p className={`text-sm font-semibold tabular-nums ${tomTexto[d.tom ?? 'neutro']}`}>{d.valor}</p>
         </div>
       ))}
     </div>
   )
 }
 
-export function PlanoCard({ plano }: { plano: PlanoResumo }) {
-  const atrasado = plano.status === 'atrasado'
+function Linha({ pontos, unidade }: { pontos: Ponto[]; unidade: string }) {
+  const w = 300
+  const h = 110
+  const vals = pontos.map((p) => p.valor)
+  const min = Math.min(...vals) - 3
+  const max = Math.max(...vals) + 3
+  const x = (i: number) => 12 + (i * (w - 24)) / (pontos.length - 1)
+  const y = (v: number) => 10 + (1 - (v - min) / (max - min)) * (h - 20)
+  const d = pontos.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p.valor)}`).join(' ')
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3.5">
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-medium text-slate-900 dark:text-slate-50">{plano.titulo}</p>
-        <span
-          className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${
-            atrasado
-              ? 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300'
-              : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'
-          }`}
-        >
-          {atrasado ? 'Atrasado' : 'No ritmo'}
-        </span>
+    <div>
+      <svg viewBox={`0 0 ${w} ${h}`} className="h-28 w-full" role="img" aria-label={`Gráfico em ${unidade}`}>
+        <defs>
+          <linearGradient id="brain-area" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="rgb(20 184 166)" stopOpacity="0.25" />
+            <stop offset="1" stopColor="rgb(20 184 166)" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path d={`${d} L${x(pontos.length - 1)},${h} L${x(0)},${h} Z`} fill="url(#brain-area)" />
+        <path d={d} fill="none" stroke="rgb(20 184 166)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        {pontos.map((p, i) => (
+          <g key={p.rotulo}>
+            <circle cx={x(i)} cy={y(p.valor)} r="3.5" className="fill-white stroke-teal-500 dark:fill-slate-900" strokeWidth="2" />
+            <text x={x(i)} y={y(p.valor) - 8} textAnchor="middle" className="fill-slate-500 text-[9px] dark:fill-slate-400">
+              {p.valor}
+            </text>
+          </g>
+        ))}
+      </svg>
+      <div className="flex justify-between px-[2%] text-[10px] text-slate-400">
+        {pontos.map((p) => (
+          <span key={p.rotulo}>{p.rotulo}</span>
+        ))}
       </div>
-      <div className="mt-3 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800" role="progressbar" aria-valuenow={plano.progresso} aria-valuemin={0} aria-valuemax={100}>
-        <div className={`h-full rounded-full ${atrasado ? 'bg-amber-500' : 'bg-teal-500'}`} style={{ width: `${plano.progresso}%` }} />
-      </div>
-      <div className="mt-1.5 flex justify-between text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-        <span>agora {plano.atual}</span>
-        <span>meta {plano.meta}</span>
-      </div>
-      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Ritmo: {plano.ritmo}</p>
     </div>
   )
 }
 
-const TIPO_ACAO: Record<AcaoPendente['tipo'], { rotulo: string; cor: string }> = {
-  escrita: { rotulo: 'Vai salvar', cor: 'text-teal-700 dark:text-teal-300' },
-  envio: { rotulo: 'Vai enviar', cor: 'text-violet-700 dark:text-violet-300' },
-  remocao: { rotulo: 'Vai remover', cor: 'text-rose-700 dark:text-rose-300' },
+function Barras({ pontos, prefixo }: { pontos: Ponto[]; prefixo: string }) {
+  const max = Math.max(...pontos.map((p) => p.valor))
+  return (
+    <div className="flex h-32 items-end gap-2">
+      {pontos.map((p) => (
+        <div key={p.rotulo} className="flex flex-1 flex-col items-center gap-1">
+          <span className="text-[10px] tabular-nums text-slate-500 dark:text-slate-400">{fmt(p.valor, prefixo)}</span>
+          <div
+            className="w-full rounded-t-md bg-gradient-to-t from-teal-500 to-teal-300 dark:from-teal-600 dark:to-teal-400"
+            style={{ height: `${Math.max(6, (p.valor / max) * 88)}px` }}
+          />
+          <span className="text-[10px] text-slate-400">{p.rotulo}</span>
+        </div>
+      ))}
+    </div>
+  )
 }
 
-/** Brain proposed this; nothing runs until the user confirms. */
-export function ConfirmCard({
-  acao,
+export function CartaoView({
+  cartao,
   onConfirmar,
   onCancelar,
-  onAbrirTela,
 }: {
-  acao: AcaoPendente
-  onConfirmar?: (t: string) => void
-  onCancelar?: (t: string) => void
-  onAbrirTela?: (r: string) => void
+  cartao: Cartao
+  onConfirmar?: () => void
+  onCancelar?: () => void
 }) {
-  const ao_vivo = /^\d+:\d{2}$/.test(acao.expira)
-  const [restante, setRestante] = useState(120)
-  const pendente = acao.status === 'pendente'
+  const base = 'w-full rounded-3xl bg-white p-4 shadow-[0_8px_30px_-12px_rgba(15,23,42,0.18)] ring-1 ring-slate-200/70 dark:bg-slate-900 dark:ring-slate-800'
 
-  useEffect(() => {
-    if (!pendente || !ao_vivo) return
-    const id = window.setInterval(() => setRestante((s) => Math.max(0, s - 1)), 1000)
-    return () => window.clearInterval(id)
-  }, [pendente, ao_vivo])
+  if (cartao.tipo === 'linha')
+    return (
+      <div className={base}>
+        <Cabecalho titulo={cartao.titulo} subtitulo={cartao.subtitulo} />
+        <Linha pontos={cartao.pontos} unidade={cartao.unidade} />
+        <Destaques itens={cartao.destaques} />
+      </div>
+    )
 
-  const expirada = acao.status === 'expirada' || (ao_vivo && pendente && restante === 0)
-  const tipo = TIPO_ACAO[acao.tipo]
+  if (cartao.tipo === 'barras')
+    return (
+      <div className={base}>
+        <Cabecalho titulo={cartao.titulo} subtitulo={cartao.subtitulo} />
+        <Barras pontos={cartao.pontos} prefixo={cartao.prefixo} />
+        <Destaques itens={cartao.destaques} />
+      </div>
+    )
+
+  if (cartao.tipo === 'lista')
+    return (
+      <div className={base}>
+        <Cabecalho titulo={cartao.titulo} subtitulo={cartao.subtitulo} />
+        <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+          {cartao.itens.map((it) => (
+            <li key={it.hora} className="flex items-center gap-3 py-2">
+              <span className="w-11 text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">{it.hora}</span>
+              <span className={`h-2 w-2 shrink-0 rounded-full ${tomPonto[it.tom ?? 'neutro']}`} />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-50">{it.titulo}</p>
+                <p className="truncate text-xs text-slate-500 dark:text-slate-400">{it.detalhe}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
 
   return (
-    <div
-      className={`rounded-2xl border px-4 py-3.5 transition-colors ${
-        acao.status === 'confirmada'
-          ? 'border-emerald-200 bg-emerald-50/60 dark:border-emerald-500/30 dark:bg-emerald-500/5'
-          : pendente && !expirada
-            ? 'border-teal-300 bg-white shadow-sm dark:border-teal-500/40 dark:bg-slate-900'
-            : 'border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50'
-      }`}
-    >
-      <div className="flex items-center justify-between gap-3 text-xs">
-        <span className={`inline-flex items-center gap-1.5 font-medium ${tipo.cor}`}>
-          <ShieldCheck className="w-3.5 h-3.5" />
-          {tipo.rotulo} · precisa do seu ok
-        </span>
-        {pendente && !expirada && (
-          <span className="inline-flex items-center gap-1 text-slate-400 tabular-nums">
-            <Clock className="w-3 h-3" />
-            {ao_vivo ? `${Math.floor(restante / 60)}:${String(restante % 60).padStart(2, '0')}` : acao.expira}
-          </span>
-        )}
-      </div>
-      <p className="mt-2 text-[15px] font-medium text-slate-900 dark:text-slate-50">{acao.titulo}</p>
-      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-        {acao.campos.map((c) => (
-          <div key={c.rotulo} className="contents">
+    <div className={base}>
+      <p className="mb-2 text-[15px] font-semibold text-slate-900 dark:text-slate-50">{cartao.titulo}</p>
+      <dl className="space-y-1.5">
+        {cartao.campos.map((c) => (
+          <div key={c.rotulo} className="flex justify-between gap-3 text-sm">
             <dt className="text-slate-500 dark:text-slate-400">{c.rotulo}</dt>
-            <dd className="text-slate-800 dark:text-slate-200">{c.valor}</dd>
+            <dd className="text-right font-medium text-slate-900 dark:text-slate-50">{c.valor}</dd>
           </div>
         ))}
       </dl>
-
-      {pendente && !expirada && (
-        <div className="mt-3.5 flex gap-2">
+      {cartao.status === 'pendente' ? (
+        <div className="mt-4 flex gap-2">
           <button
-            type="button"
-            onClick={() => onConfirmar?.(acao.token)}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 px-3 py-2 text-sm font-medium text-white transition-colors"
+            onClick={onCancelar}
+            className="flex-1 rounded-full bg-slate-100 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
-            <Check className="w-4 h-4" />
-            Confirmar
+            Agora não
           </button>
           <button
-            type="button"
-            onClick={() => onCancelar?.(acao.token)}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+            onClick={onConfirmar}
+            className="flex-1 rounded-full bg-teal-600 py-2.5 text-sm font-semibold text-white hover:bg-teal-700"
           >
-            <X className="w-4 h-4" />
-            Cancelar
+            Pode fazer
           </button>
         </div>
+      ) : (
+        <p
+          className={`mt-3 flex items-center gap-1.5 text-sm font-medium ${
+            cartao.status === 'feita' ? 'text-teal-700 dark:text-teal-300' : 'text-slate-500 dark:text-slate-400'
+          }`}
+        >
+          {cartao.status === 'feita' ? <Check className="h-4 w-4" /> : <X className="h-4 w-4" />}
+          {cartao.status === 'feita' ? 'Feito' : 'Cancelado · nada foi feito'}
+        </p>
       )}
-      {acao.status === 'confirmada' && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-sm text-emerald-700 dark:text-emerald-300">
-            <Check className="w-4 h-4" />
-            {acao.resultado}
-          </span>
-          {acao.rota && <OpenChip rota={acao.rota} rotulo="Ver" onAbrirTela={onAbrirTela} />}
-        </div>
-      )}
-      {acao.status === 'cancelada' && <p className="mt-3 text-sm text-slate-500">Cancelado. Nada foi feito.</p>}
-      {expirada && <p className="mt-3 text-sm text-slate-500">Expirou. Nada foi feito.</p>}
     </div>
   )
-}
-
-function OpenChip({ rota, rotulo, onAbrirTela }: { rota: string; rotulo: string; onAbrirTela?: (r: string) => void }) {
-  return (
-    <button
-      type="button"
-      onClick={() => onAbrirTela?.(rota)}
-      className="inline-flex items-center gap-1 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-teal-400 hover:text-teal-700 dark:hover:text-teal-300 transition-colors"
-    >
-      {rotulo}
-      <ArrowUpRight className="w-3 h-3" />
-    </button>
-  )
-}
-
-export function BlockView({
-  bloco,
-  onConfirmar,
-  onCancelar,
-  onAbrirTela,
-}: {
-  bloco: Bloco
-  onConfirmar?: (t: string) => void
-  onCancelar?: (t: string) => void
-  onAbrirTela?: (r: string) => void
-}) {
-  switch (bloco.tipo) {
-    case 'texto':
-      return <p className="text-[15px] leading-relaxed text-slate-800 dark:text-slate-100">{bloco.texto}</p>
-    case 'kpis':
-      return <KpiRow itens={bloco.itens} />
-    case 'tabela':
-      return (
-        <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-          <p className="px-3.5 pt-3 pb-2 text-xs font-medium text-slate-500 dark:text-slate-400">{bloco.titulo}</p>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-y border-slate-100 dark:border-slate-800 text-left text-xs text-slate-500 dark:text-slate-400">
-                  {bloco.colunas.map((c) => (
-                    <th key={c} className="px-3.5 py-2 font-medium">{c}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {bloco.linhas.map((l, i) => (
-                  <tr key={i} className="border-b last:border-0 border-slate-100 dark:border-slate-800">
-                    {l.map((v, j) => (
-                      <td key={j} className={`px-3.5 py-2 whitespace-nowrap ${j === 0 ? 'tabular-nums text-slate-500 dark:text-slate-400' : 'text-slate-800 dark:text-slate-200'}`}>
-                        {v}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )
-    case 'confirmacao':
-      return <ConfirmCard acao={bloco.acao} onConfirmar={onConfirmar} onCancelar={onCancelar} onAbrirTela={onAbrirTela} />
-    case 'abrir':
-      return (
-        <div>
-          <OpenChip rota={bloco.rota} rotulo={bloco.rotulo} onAbrirTela={onAbrirTela} />
-        </div>
-      )
-    case 'plano':
-      return <PlanoCard plano={bloco.plano} />
-    case 'tarefa':
-      return (
-        <div className="inline-flex items-center gap-2 rounded-xl border border-violet-200 dark:border-violet-500/30 bg-violet-50/60 dark:bg-violet-500/5 px-3 py-2 text-sm text-violet-800 dark:text-violet-200">
-          <Repeat className="w-4 h-4" />
-          {bloco.titulo} · {bloco.gatilho}
-        </div>
-      )
-  }
 }
