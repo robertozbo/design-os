@@ -10,7 +10,7 @@ App conversacional do Nymos no espírito do Muse (Meta). A pessoa só pede, digi
 
 ## UI Requirements
 - App mobile no padrão Nymos: tela de 390×844, tema escuro (#0A0E0D; cartão #111615; elevado #1B2120; linha #2A3130), destaque esmeralda e fonte Geist.
-- Topo: o **Nymos**, personagem do assistente (seixo esmeralda com olhos grandes, bochechas e uma antena em linha de pulso), com o rótulo "Nymos", como o avatar do Muse. Estados: parado (respira e pisca), ouvindo (cresce e balança), pensando (olha de lado) e falando (mexe a boca).
+- Topo: o **Nymos**, avatar do assistente desenhado só com traços: rosto de uma pessoa (cabelo, sobrancelhas, olhos, nariz, lábios, pescoço e ombros) em linhas esmeralda com brilho, que se desenham ao aparecer. Estados: parado (pisca e respira), ouvindo (ondas de som chegando às orelhas), pensando (olha para cima, três pontinhos) e falando (os lábios se mexem).
 - Balão do usuário esmeralda à direita; balão do Nymos #1B2120 à esquerda; cartões com cantos de 24px.
 - Cartões: linha (série no tempo, ex. frequência), barras (ex. vendas por semana, sono), lista (ex. agenda) e ação (confirmar).
 - Campo em pílula: **+** (anexar), texto "Peça ao Nymos", microfone quando vazio e seta de enviar quando há texto.
